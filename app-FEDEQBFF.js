@@ -6995,6 +6995,15 @@ var Pn = class {
     }
     let _0x36f0ae = this._solve(_0x5c47f4, this.share, this.tilt, this.waist, this.now, _0x2dedfd);
     let _0x2b1d = this.poses[this.name].drop || 0;
+    if (_0x2b1d) {
+      _0x36f0ae.pelvis.pelvis[13] -= _0x2b1d;
+      for (let _0x9d = 0; _0x9d < 2; _0x9d++) {
+        _0x36f0ae.m[_0x9d][13] -= _0x2b1d;
+        _0x36f0ae.pelvis.half[_0x9d][13] -= _0x2b1d;
+        _0x36f0ae.pelvis.joints[_0x9d][1] -= _0x2b1d;
+        _0x36f0ae.lift[_0x9d] -= _0x2b1d;
+      }
+    }
     for (let _0x5bdb7d = 0; _0x5bdb7d < 2; _0x5bdb7d++) {
       this.look.setLegPose(_0x5bdb7d, _0x36f0ae.p[_0x5bdb7d], _0x36f0ae.m[_0x5bdb7d]);
       this.look.setBodyPose(_0x5bdb7d, _0x36f0ae.pelvis.half[_0x5bdb7d]);
@@ -7037,6 +7046,16 @@ var Pn = class {
     let _0x500c88 = this.un;
     let _0x3eb283 = this.solo;
     let _0x314072 = this._solve(_0x56714d, _0x3eb283 ? 0 : 1, this.tiltTo, this.waistTo, this.final);
+    let _0xdr = this.poses[this.name].drop || 0;
+    if (_0xdr) {
+      _0x314072.pelvis.pelvis[13] -= _0xdr;
+      for (let _0x9e = 0; _0x9e < 2; _0x9e++) {
+        _0x314072.m[_0x9e][13] -= _0xdr;
+        _0x314072.pelvis.half[_0x9e][13] -= _0xdr;
+        _0x314072.pelvis.joints[_0x9e][1] -= _0xdr;
+        _0x314072.lift[_0x9e] -= _0xdr;
+      }
+    }
     let _0x1d019e = Infinity;
     let _0x423747 = -Infinity;
     let _0x3aea32 = Infinity;

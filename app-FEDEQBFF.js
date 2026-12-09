@@ -1,4 +1,4 @@
-import { $ as _0x47000d, B as _0x2b8b5e, D as _0x2e7209, E as _0x44a82e, F as _0x1b4001, G as _0x1901e9, H as _0x50f11b, I as _0x1400d8, J as _0x1e168d, K as _0x15396d, L as _0x2659fd, N as _0x18c3da, O as _0x2bdf60, P as _0x1ad7e2, R as _0x19ba99, T as _0x5cadeb, U as _0x581df4, W as _0x5b973f, X as _0x462aa3, Y as _0x23cd3e, Z as _0xcbe47f, _ as _0x3d4519, a as _0x5c792b, aa as _0x51258a, b as _0xd61431, ba as _0x489bd1, c as _0x1879c4, ca as _0x2f2a30, d as _0xfe1261, da as _0x3d8ad4, e as _0x2c5cda, ea as _0x1d9cd9, f as _0x4988d7, g as _0xe0ce3f, ga as _0x2d52b1, h as _0x3b3e3e, ha as _0x18e50d, i as _0x1df6d0, ia as _0x13564f, j as _0x42bbf3, ja as _0x8fd40b, k as _0x2cb3ae, ka as _0x2c96ae, l as _0x1aab5a, la as _0x2940e6, m as _0x1852b9, ma as _0x12f28e, n as _0x502ae8, o as _0x57f6fd, p as _0x82cdc7, pa as _0x2ec5b1, q as _0xa393e1, qa as _0x366407, ra as _0x47819e, s as _0x33ed52, u as _0x27495e, w as _0x5884da, x as _0x3b8c50, z as _0x367a29 } from "./c-XVFYWZC5.js?v=a43e8c6";
+import { $ as _0x47000d, B as _0x2b8b5e, D as _0x2e7209, E as _0x44a82e, F as _0x1b4001, G as _0x1901e9, H as _0x50f11b, I as _0x1400d8, J as _0x1e168d, K as _0x15396d, L as _0x2659fd, N as _0x18c3da, O as _0x2bdf60, P as _0x1ad7e2, R as _0x19ba99, T as _0x5cadeb, U as _0x581df4, W as _0x5b973f, X as _0x462aa3, Y as _0x23cd3e, Z as _0xcbe47f, _ as _0x3d4519, a as _0x5c792b, aa as _0x51258a, b as _0xd61431, ba as _0x489bd1, c as _0x1879c4, ca as _0x2f2a30, d as _0xfe1261, da as _0x3d8ad4, e as _0x2c5cda, ea as _0x1d9cd9, f as _0x4988d7, g as _0xe0ce3f, ga as _0x2d52b1, h as _0x3b3e3e, ha as _0x18e50d, i as _0x1df6d0, ia as _0x13564f, j as _0x42bbf3, ja as _0x8fd40b, k as _0x2cb3ae, ka as _0x2c96ae, l as _0x1aab5a, la as _0x2940e6, m as _0x1852b9, ma as _0x12f28e, n as _0x502ae8, o as _0x57f6fd, p as _0x82cdc7, pa as _0x2ec5b1, q as _0xa393e1, qa as _0x366407, ra as _0x47819e, s as _0x33ed52, u as _0x27495e, w as _0x5884da, x as _0x3b8c50, z as _0x367a29 } from "./c-XVFYWZC5.js?v=20261209b";
 import { a as _0x42d87e } from "./c-Z6SMJ3PX.js";
 import * as _0x31bc7f from "./three-2JIHWPBW.js";
 import * as _0x48f0c7 from "./three-2JIHWPBW.js";
@@ -9262,6 +9262,53 @@ var B;
 var Ke;
 var no;
 var F;
+var chair = null;
+function mkchair() {
+  let _0x4a3e1f = new _0x31bc7f.Group();
+  let _0x51e3c4 = new _0x31bc7f.MeshPhongMaterial({
+    color: 0x8fb8e8,
+    transparent: true,
+    opacity: 0.10,
+    shininess: 180,
+    specular: 0xffffff,
+    side: _0x31bc7f.FrontSide,
+    depthWrite: false
+  });
+  let _0x3e2a0e = new _0x31bc7f.LineBasicMaterial({
+    color: 0x6f9bd1,
+    transparent: true,
+    opacity: 0.9
+  });
+  let _0x4f0c1b = (_0x3a6e5f, _0x2c1f76, _0x5d0a3c, _0x1e0f3b, _0x4d2c9a = 0, _0x5f1a2b = true) => {
+    let _0x2b5e6c = new _0x31bc7f.Group();
+    _0x2b5e6c.position.set(_0x2c1f76, _0x5d0a3c, _0x1e0f3b);
+    _0x2b5e6c.rotation.x = _0x4d2c9a;
+    if (_0x5f1a2b) {
+      _0x2b5e6c.add(new _0x31bc7f.Mesh(_0x3a6e5f, _0x51e3c4));
+    }
+    _0x2b5e6c.add(new _0x31bc7f.LineSegments(new _0x31bc7f.EdgesGeometry(_0x3a6e5f), _0x3e2a0e));
+    _0x4a3e1f.add(_0x2b5e6c);
+    return _0x2b5e6c;
+  };
+  _0x4f0c1b(new _0x31bc7f.BoxGeometry(0.46, 0.035, 0.42), 0, 0.86, -0.17);
+  _0x4f0c1b(new _0x31bc7f.BoxGeometry(0.38, 0.30, 0.03), 0, 1.01, -0.37, -0.08, false);
+  for (let _0x2e0b1d of [-1, 1]) {
+    for (let _0x45a0c1 of [-0.34, 0]) {
+      let _0x4b7d3a = new _0x31bc7f.Mesh(new _0x31bc7f.CylinderGeometry(0.012, 0.014, 0.86, 10), _0x51e3c4);
+      _0x4b7d3a.position.set(_0x2e0b1d * 0.19, 0.43, _0x45a0c1);
+      _0x4a3e1f.add(_0x4b7d3a);
+    }
+    let _0x3d7a6f = new _0x31bc7f.Mesh(new _0x31bc7f.CylinderGeometry(0.009, 0.009, 0.38, 8), _0x51e3c4);
+    _0x3d7a6f.position.set(_0x2e0b1d * 0.19, 0.26, -0.17);
+    _0x3d7a6f.rotation.z = Math.PI / 2;
+    _0x4a3e1f.add(_0x3d7a6f);
+  }
+  _0x4a3e1f.traverse(_0x1b4a24 => {
+    _0x1b4a24.renderOrder = 1;
+  });
+  _0x4a3e1f.visible = false;
+  return _0x4a3e1f;
+}
 var ri;
 var At;
 var ft;
@@ -9424,6 +9471,8 @@ async function lh() {
   });
   B = o0(Lt, Ke, no, Fe.uniforms);
   B.blank.image.data[3] = 0;
+  chair = mkchair();
+  B.scene.add(chair);
   F = new Pn(Ke.collision, B, no.collision);
   ri = F.surface;
   let _0x3ac525 = B.legs.map(_0x3d486e => ({
@@ -9998,6 +10047,9 @@ function jo(_0x57d0a8, _0x6afafc) {
   }
   yo();
   ft.shakeOff();
+  if (chair) {
+    chair.visible = !F.solo && !!F.poses[F.name].chair;
+  }
   let _0x2e72e1 = Ee;
   let _0x43e296 = J.yaw;
   $0();

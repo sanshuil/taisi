@@ -2958,25 +2958,25 @@ var ht = {
   seiza: {
     label: "跪坐",
     legs: [{
-      x: y - 0.092,
+      x: y - 0.055,
       z: -0.03,
       yaw: -4,
       twist: 4,
       roll: -3,
       valgus: 5,
-      pitch: -85,
-      knee: 150,
-      heel: 85
+      pitch: -70,
+      knee: 135,
+      heel: 55
     }, {
-      x: y - 0.092,
+      x: y - 0.055,
       z: 0.03,
       yaw: 4,
       twist: 4,
       roll: 3,
       valgus: 5,
-      pitch: -85,
-      knee: 150,
-      heel: 85
+      pitch: -70,
+      knee: 135,
+      heel: 55
     }],
     pelvis: {
       pitch: 2
@@ -2988,25 +2988,25 @@ var ht = {
   duck: {
     label: "鸭子坐",
     legs: [{
-      x: y - 0.090,
-      z: -0.10,
-      yaw: -55,
-      twist: -12,
-      roll: -16,
+      x: y - 0.075,
+      z: -0.12,
+      yaw: -48,
+      twist: -10,
+      roll: -14,
       valgus: 8,
-      pitch: -62,
-      knee: 150,
-      heel: 70
+      pitch: -50,
+      knee: 138,
+      heel: 55
     }, {
-      x: y - 0.090,
-      z: 0.10,
-      yaw: 55,
-      twist: 12,
-      roll: 16,
+      x: y - 0.075,
+      z: 0.12,
+      yaw: 48,
+      twist: 10,
+      roll: 14,
       valgus: 8,
-      pitch: -62,
-      knee: 150,
-      heel: 70
+      pitch: -50,
+      knee: 138,
+      heel: 55
     }],
     pelvis: {
       pitch: -4

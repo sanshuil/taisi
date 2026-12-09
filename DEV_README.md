@@ -5,7 +5,7 @@
 ## 运行
 
 ```sh
-cd /Users/lsm/.dsh/weixin/sessions/yusi_replica
+cd /Users/lsm/project/github/yusi_replica
 node server.mjs
 # 打开 http://127.0.0.1:8200/dev/
 ```

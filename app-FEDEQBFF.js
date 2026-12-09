@@ -1,4 +1,4 @@
-import { $ as _0x47000d, B as _0x2b8b5e, D as _0x2e7209, E as _0x44a82e, F as _0x1b4001, G as _0x1901e9, H as _0x50f11b, I as _0x1400d8, J as _0x1e168d, K as _0x15396d, L as _0x2659fd, N as _0x18c3da, O as _0x2bdf60, P as _0x1ad7e2, R as _0x19ba99, T as _0x5cadeb, U as _0x581df4, W as _0x5b973f, X as _0x462aa3, Y as _0x23cd3e, Z as _0xcbe47f, _ as _0x3d4519, a as _0x5c792b, aa as _0x51258a, b as _0xd61431, ba as _0x489bd1, c as _0x1879c4, ca as _0x2f2a30, d as _0xfe1261, da as _0x3d8ad4, e as _0x2c5cda, ea as _0x1d9cd9, f as _0x4988d7, g as _0xe0ce3f, ga as _0x2d52b1, h as _0x3b3e3e, ha as _0x18e50d, i as _0x1df6d0, ia as _0x13564f, j as _0x42bbf3, ja as _0x8fd40b, k as _0x2cb3ae, ka as _0x2c96ae, l as _0x1aab5a, la as _0x2940e6, m as _0x1852b9, ma as _0x12f28e, n as _0x502ae8, o as _0x57f6fd, p as _0x82cdc7, pa as _0x2ec5b1, q as _0xa393e1, qa as _0x366407, ra as _0x47819e, s as _0x33ed52, u as _0x27495e, w as _0x5884da, x as _0x3b8c50, z as _0x367a29 } from "./c-XVFYWZC5.js?v=961d8a6";
+import { $ as _0x47000d, B as _0x2b8b5e, D as _0x2e7209, E as _0x44a82e, F as _0x1b4001, G as _0x1901e9, H as _0x50f11b, I as _0x1400d8, J as _0x1e168d, K as _0x15396d, L as _0x2659fd, N as _0x18c3da, O as _0x2bdf60, P as _0x1ad7e2, R as _0x19ba99, T as _0x5cadeb, U as _0x581df4, W as _0x5b973f, X as _0x462aa3, Y as _0x23cd3e, Z as _0xcbe47f, _ as _0x3d4519, a as _0x5c792b, aa as _0x51258a, b as _0xd61431, ba as _0x489bd1, c as _0x1879c4, ca as _0x2f2a30, d as _0xfe1261, da as _0x3d8ad4, e as _0x2c5cda, ea as _0x1d9cd9, f as _0x4988d7, g as _0xe0ce3f, ga as _0x2d52b1, h as _0x3b3e3e, ha as _0x18e50d, i as _0x1df6d0, ia as _0x13564f, j as _0x42bbf3, ja as _0x8fd40b, k as _0x2cb3ae, ka as _0x2c96ae, l as _0x1aab5a, la as _0x2940e6, m as _0x1852b9, ma as _0x12f28e, n as _0x502ae8, o as _0x57f6fd, p as _0x82cdc7, pa as _0x2ec5b1, q as _0xa393e1, qa as _0x366407, ra as _0x47819e, s as _0x33ed52, u as _0x27495e, w as _0x5884da, x as _0x3b8c50, z as _0x367a29 } from "./c-XVFYWZC5.js?v=b079f7f";
 import { a as _0x42d87e } from "./c-Z6SMJ3PX.js";
 import * as _0x31bc7f from "./three-2JIHWPBW.js";
 import * as _0x48f0c7 from "./three-2JIHWPBW.js";
@@ -4463,7 +4463,7 @@ function Du(_0x2a093d) {
     _0x3fe988.font = "700 " + Math.round(_0x47fa20 * 0.82) + "px \"PingFang SC\", \"Microsoft YaHei\", \"Noto Sans CJK SC\", sans-serif";
     _0x3fe988.textAlign = "center";
     _0x3fe988.textBaseline = "middle";
-    _0x3fe988.fillText("雨丝", 0, _0x47fa20 * 0.04);
+    _0x3fe988.fillText("泰丝", 0, _0x47fa20 * 0.04);
   });
   let _0x13ac45 = new _0x48328f.CanvasTexture(_0x4de0cc);
   _0x13ac45.minFilter = _0x48328f.LinearMipmapLinearFilter;
@@ -4484,7 +4484,7 @@ function Iu(_0x195eb9) {
   if ("letterSpacing" in _0x2ca8e8) {
     _0x2ca8e8.letterSpacing = "12px";
   }
-  _0x2ca8e8.fillText("雨丝  ·  NEWTON QUAN", 512, 66);
+  _0x2ca8e8.fillText("泰丝  ·  NEWTON QUAN", 512, 66);
   let _0x363c2b = new _0x48328f.CanvasTexture(_0x598a97);
   _0x363c2b.minFilter = _0x48328f.LinearMipmapLinearFilter;
   _0x363c2b.anisotropy = Math.min(8, _0x195eb9.capabilities.getMaxAnisotropy());
@@ -8367,7 +8367,7 @@ var Dn = class {
   }
 };
 var Si = [{
-  title: "欢迎来到雨丝",
+  title: "欢迎来到泰丝",
   text: "点身上任意位置泼水，按住拖动可以连续浇。现在就可以试。",
   welcome: true
 }, {
@@ -11704,7 +11704,7 @@ function cc() {
   _0x3eda24.textBaseline = "alphabetic";
   _0x3eda24.fillStyle = _0x3402c2 ? "rgba(255, 255, 255, 0.92)" : "rgba(47, 40, 56, 0.86)";
   _0x3eda24.font = Math.round(_0x55d6eb * 34) + "px \"ZCOOL XiaoWei\", \"Songti SC\", \"STSong\", \"SimSun\", serif";
-  _0x3eda24.fillText("雨丝", _0xece1fe, _0x1be075 - _0xece1fe - Math.round(_0x55d6eb * 20));
+  _0x3eda24.fillText("泰丝", _0xece1fe, _0x1be075 - _0xece1fe - Math.round(_0x55d6eb * 20));
   _0x3eda24.fillStyle = _0x3402c2 ? "rgba(255, 255, 255, 0.74)" : "rgba(92, 82, 108, 0.82)";
   _0x3eda24.font = Math.round(_0x55d6eb * 13) + "px system-ui, -apple-system, \"PingFang SC\", \"Microsoft YaHei\", sans-serif";
   _0x3eda24.fillText("WET DENIER LAB", _0xece1fe, _0x1be075 - _0xece1fe);

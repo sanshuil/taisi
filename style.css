@@ -7,7 +7,7 @@
 /* 主要部分（按出现顺序）：颜色变量（:root）、换场景时的过渡、Logo、提示和加载、道具、撕破开关和一键视角、底栏、模式开关、「制作说明」面板、 */
 /* 衣橱面板、收藏提示、小图卡片、照片、视角模式的缩放按钮、宽屏排版、手机横放、大屏、键盘提示、深色场景下的按钮、新手指引。 */
 /* 一起工作的文件：index.html（页面元素）、ui.js（面板里的按钮）、main.js（在 body 上加 class）、community.css（社区弹窗，沿用这里的颜色变量）。 */
-/* 平时要改的：颜色在 :root 的变量里；字号和间距在各部分里。Logo「雨丝」的字体文件在 assets/ 里（只含这两个字），见下面的 @font-face。 */
+/* 平时要改的：颜色在 :root 的变量里；字号和间距在各部分里。Logo「泰丝」的字体文件在 assets/ 里（只含这两个字），见下面的 @font-face。 */
 /* 要小心：选择器和 index.html、ui.js 里的 id、class 一一对应；改排版后在手机竖屏、手机横放、电脑三种尺寸下都看一遍。 */
 
 /* Studio-shot layout: the 3D stage fills the screen; glass controls float at the edges.
@@ -64,7 +64,7 @@ body.ready #view { opacity: 1; }
 body.ready.scene-out #view { opacity: 0; transition: opacity .2s ease; }
 body.ready.scene-in #view { transition: opacity .4s ease; }
 
-/* 左上角的 Logo「雨丝」和副标题 */
+/* 左上角的 Logo「泰丝」和副标题 */
 /* ---------- brand */
 .brand { position: fixed; left: calc(4px + var(--gutter-l)); top: calc(16px + var(--safe-t)); pointer-events: none; }
 .logo { font-family: var(--font-logo); font-size: 30px; line-height: 1.1; letter-spacing: .12em; color: var(--ink-strong); transition: color .3s; }

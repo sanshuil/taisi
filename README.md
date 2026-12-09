@@ -1,4 +1,4 @@
-# 雨丝 Wet Denier Lab（GitHub Pages 全解锁预览版）
+# 泰丝 Wet Denier Lab（GitHub Pages 全解锁预览版）
 
 Newton Quan 制作的 Three.js 实时丝袜泼水 3D 实验的完整静态复刻，已通过 GitHub Pages 在线托管预览。
 

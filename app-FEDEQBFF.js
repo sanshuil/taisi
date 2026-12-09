@@ -12223,7 +12223,11 @@ function Ws(_0xadadf9, _0x51251a) {
   if (chair && chair.visible) {
     let pv = F.pelvisPoint(0, 0, 0);
     let seatY = (pv && isFinite(pv[1])) ? pv[1] - 0.055 : 0.5;
-    try { document.title = "TZ|pose=" + F.name + "|pelvisY=" + (pv?pv[1].toFixed(3):"na") + "|seatY=" + seatY.toFixed(3) + "|floorY=" + (F.floorY||0).toFixed(3); } catch(e){}
+    try {
+      let dbg = document.getElementById("dbgout");
+      if (!dbg) { dbg = document.createElement("div"); dbg.id = "dbgout"; dbg.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:99999;background:#000;color:#0f0;font:11px monospace;padding:4px 8px;border-radius:6px;pointer-events:none;"; document.body.appendChild(dbg); }
+      dbg.textContent = "pose=" + F.name + " pelvisY=" + (pv?pv[1].toFixed(3):"na") + " seatY=" + seatY.toFixed(3) + " floorY=" + (F.floorY||0).toFixed(3);
+    } catch(e){}
     let legH = Math.max(0.22, Math.min(0.68, seatY - F.floorY - 0.02));
     chair.position.y = seatY;
     for (let lg of chair.userData.legs) {

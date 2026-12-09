@@ -2791,18 +2791,18 @@ var ht = {
       twist: 20,
       roll: -10,
       valgus: 20,
-      pitch: -55,
-      knee: 106,
-      heel: 40
+      pitch: -48,
+      knee: 98,
+      heel: 34
     }, {
       x: y + 0.006,
       z: -0.012,
       yaw: 18,
       roll: -4,
       valgus: 5,
-      pitch: -30,
-      knee: 58,
-      heel: 24
+      pitch: -28,
+      knee: 52,
+      heel: 20
     }],
     waist: {
       roll: 5
@@ -2822,18 +2822,18 @@ var ht = {
       twist: 14,
       roll: -8,
       valgus: 16,
-      pitch: -32,
-      knee: 72,
-      heel: 12
+      pitch: -40,
+      knee: 92,
+      heel: 26
     }, {
       x: y - 0.004,
       z: -0.008,
       yaw: 8,
       roll: -3,
       valgus: 5,
-      pitch: -6,
-      knee: 26,
-      heel: 6
+      pitch: -12,
+      knee: 40,
+      heel: 8
     }],
     waist: {
       roll: 8
@@ -2931,25 +2931,25 @@ var ht = {
       pitch: 6
     },
     legs: [{
-      x: y - 0.03,
+      x: y - 0.016,
       z: 0.035,
-      yaw: 30,
+      yaw: 32,
       twist: -8,
       roll: -10,
-      valgus: 24,
-      pitch: -40,
-      knee: 92,
-      heel: 36
+      valgus: 26,
+      pitch: -32,
+      knee: 85,
+      heel: 18
     }, {
-      x: y - 0.03,
+      x: y - 0.016,
       z: 0.035,
-      yaw: 30,
+      yaw: 32,
       twist: -8,
       roll: -10,
-      valgus: 24,
-      pitch: -40,
-      knee: 92,
-      heel: 36
+      valgus: 26,
+      pitch: -32,
+      knee: 85,
+      heel: 18
     }],
     waist: {
       pitch: 2
@@ -2965,9 +2965,9 @@ var ht = {
       twist: 6,
       roll: -6,
       valgus: 6,
-      pitch: -58,
-      knee: 120,
-      heel: 64
+      pitch: -38,
+      knee: 92,
+      heel: 20
     }, {
       x: y - 0.004,
       z: -0.01,
@@ -2975,15 +2975,15 @@ var ht = {
       twist: 6,
       roll: -6,
       valgus: 6,
-      pitch: -58,
-      knee: 120,
-      heel: 64
+      pitch: -38,
+      knee: 92,
+      heel: 20
     }],
     pelvis: {
-      pitch: -4
+      pitch: 8
     },
     waist: {
-      pitch: 4
+      pitch: -2
     }
   },
   duck: {
@@ -2992,31 +2992,31 @@ var ht = {
     legs: [{
       x: y - 0.012,
       z: 0.005,
-      yaw: 40,
+      yaw: 38,
       twist: -8,
       roll: -10,
-      valgus: 30,
-      pitch: -56,
-      knee: 122,
-      heel: 64
+      valgus: 28,
+      pitch: -36,
+      knee: 96,
+      heel: 22
     }, {
       x: y - 0.012,
       z: 0.005,
-      yaw: 40,
+      yaw: 38,
       twist: -8,
       roll: -10,
-      valgus: 30,
-      pitch: -56,
-      knee: 122,
-      heel: 64
+      valgus: 28,
+      pitch: -36,
+      knee: 96,
+      heel: 22
     }],
     pelvis: {
-      pitch: -6
+      pitch: 6
     },
     waist: {
-      pitch: 6
+      pitch: 4
     }
-  }
+  },
 };
 var Ht = ["lean", "step", "kneein", "crossed", "together", "tiptoe", "arch", "point", "pigeon", "single", "wide", "vstep", "heelup", "side", "squat", "shy", "sitcross", "sitside", "kneel", "leglift", "leanback", "mleg", "seiza", "duck"];
 var I0 = "lean";

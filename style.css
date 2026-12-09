@@ -458,3 +458,9 @@ body.short .guide-text p { margin: 4px 0 6px; }
   #guide, .guide-hole { transition: none; }
   .guide-pulse::before { animation: none; }
 }
+/* 素材库：按风格分组的文字卡片，点一下整套换上 */
+#materials .cards[data-key="library"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; overflow: visible; margin: 0; padding: 0; }
+#materials .cards[data-key="library"] .cards-head { grid-column: 1 / -1; writing-mode: horizontal-tb; justify-content: start; border-left: 0; padding: 6px 0 0; letter-spacing: .2em; }
+#materials .cards[data-key="library"] .libcard { min-width: 0; padding: 9px 10px; border-radius: 12px; background: var(--well); box-shadow: 0 0 0 1px var(--hairline); color: var(--ink-soft); font-size: 12px; text-align: left; white-space: normal; }
+#materials .cards[data-key="library"] .libcard:active { transform: scale(.97); }
+#materials .cards[data-key="library"] .libcard.on { color: var(--ink-strong); font-weight: 600; box-shadow: 0 0 0 2px var(--accent); }

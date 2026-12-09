@@ -2926,28 +2926,22 @@ var ht = {
   mleg: {
     label: "M 字开腿",
     legs: [{
-      x: y - 0.02,
-      z: -0.05,
-      yaw: -40,
-      twist: -8,
-      roll: -12,
-      valgus: 16,
-      pitch: -78,
-      knee: 158,
-      heel: 70
+      x: y - 0.03,
+      z: -0.01,
+      yaw: 70,
+      pitch: -120,
+      knee: 170,
+      heel: 0
     }, {
-      x: y - 0.02,
-      z: 0.05,
-      yaw: 40,
-      twist: 8,
-      roll: 12,
-      valgus: 16,
-      pitch: -78,
-      knee: 158,
-      heel: 70
+      x: y - 0.03,
+      z: -0.01,
+      yaw: -70,
+      pitch: -120,
+      knee: 170,
+      heel: 0
     }],
     pelvis: {
-      pitch: 2
+      pitch: 6
     },
     waist: {
       pitch: 2
@@ -2956,61 +2950,47 @@ var ht = {
   seiza: {
     label: "跪坐",
     legs: [{
-      x: y - 0.055,
-      z: -0.03,
-      yaw: -4,
-      twist: 2,
-      roll: -3,
-      valgus: 5,
-      pitch: -80,
-      knee: 165,
-      heel: 70
+      x: y - 0.03,
+      z: -0.01,
+      pitch: -73,
+      knee: 166,
+      heel: 0
     }, {
-      x: y - 0.055,
-      z: 0.03,
-      yaw: 4,
-      twist: 2,
-      roll: 3,
-      valgus: 5,
-      pitch: -80,
-      knee: 165,
-      heel: 70
+      x: y - 0.03,
+      z: -0.01,
+      pitch: -73,
+      knee: 166,
+      heel: 0
     }],
     pelvis: {
-      pitch: 2
+      pitch: -4
     },
     waist: {
-      pitch: -2
+      pitch: 4
     }
   },
   duck: {
     label: "鸭子坐",
     legs: [{
-      x: y - 0.045,
-      z: -0.035,
-      yaw: -12,
-      twist: -6,
-      roll: -16,
-      valgus: 24,
-      pitch: -80,
-      knee: 162,
-      heel: 70
+      x: y - 0.04,
+      z: -0.01,
+      yaw: 41,
+      pitch: -85,
+      knee: 176,
+      heel: 0
     }, {
-      x: y - 0.045,
-      z: 0.035,
-      yaw: 12,
-      twist: 6,
-      roll: 16,
-      valgus: 24,
-      pitch: -80,
-      knee: 162,
-      heel: 70
+      x: y - 0.04,
+      z: -0.01,
+      yaw: -41,
+      pitch: -85,
+      knee: 176,
+      heel: 0
     }],
     pelvis: {
-      pitch: 0
+      pitch: -4
     },
     waist: {
-      pitch: 2
+      pitch: 4
     }
   },
 };

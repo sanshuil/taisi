@@ -2780,7 +2780,7 @@ var ht = {
   sitcross: {
     label: "翘二郎腿",
     chair: true,
-    drop: 0.35,
+    drop: 0,
     pelvis: {
       pitch: 10
     },
@@ -2811,7 +2811,7 @@ var ht = {
   sitside: {
     label: "侧坐",
     chair: true,
-    drop: 0.35,
+    drop: 0,
     pelvis: {
       pitch: 8
     },
@@ -2925,6 +2925,7 @@ var ht = {
   },
   mleg: {
     label: "M 字开腿",
+    drop: -0.202,
     legs: [{
       x: y - 0.02,
       z: -0.045,
@@ -2932,9 +2933,9 @@ var ht = {
       twist: -8,
       roll: -10,
       valgus: 12,
-      pitch: -34,
-      knee: 116,
-      heel: 42
+      pitch: -30,
+      knee: 96,
+      heel: 40
     }, {
       x: y - 0.02,
       z: 0.045,
@@ -2942,9 +2943,9 @@ var ht = {
       twist: 8,
       roll: 10,
       valgus: 12,
-      pitch: -34,
-      knee: 116,
-      heel: 42
+      pitch: -30,
+      knee: 96,
+      heel: 40
     }],
     pelvis: {
       pitch: 4
@@ -2955,6 +2956,7 @@ var ht = {
   },
   seiza: {
     label: "跪坐",
+    drop: -0.333,
     legs: [{
       x: y - 0.055,
       z: -0.03,
@@ -2962,9 +2964,9 @@ var ht = {
       twist: 4,
       roll: -3,
       valgus: 5,
-      pitch: -70,
-      knee: 135,
-      heel: 55
+      pitch: -86,
+      knee: 98,
+      heel: 62
     }, {
       x: y - 0.055,
       z: 0.03,
@@ -2972,9 +2974,9 @@ var ht = {
       twist: 4,
       roll: 3,
       valgus: 5,
-      pitch: -70,
-      knee: 135,
-      heel: 55
+      pitch: -86,
+      knee: 98,
+      heel: 62
     }],
     pelvis: {
       pitch: 2
@@ -2985,6 +2987,7 @@ var ht = {
   },
   duck: {
     label: "鸭子坐",
+    drop: -0.211,
     legs: [{
       x: y - 0.045,
       z: -0.035,
@@ -2992,9 +2995,9 @@ var ht = {
       twist: -6,
       roll: -18,
       valgus: 22,
-      pitch: -62,
-      knee: 132,
-      heel: 58
+      pitch: -78,
+      knee: 100,
+      heel: 64
     }, {
       x: y - 0.045,
       z: 0.035,
@@ -3002,9 +3005,9 @@ var ht = {
       twist: 6,
       roll: 18,
       valgus: 22,
-      pitch: -62,
-      knee: 132,
-      heel: 58
+      pitch: -78,
+      knee: 100,
+      heel: 64
     }],
     pelvis: {
       pitch: -4

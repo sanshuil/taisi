@@ -1,4 +1,4 @@
-import { $ as _0x47000d, B as _0x2b8b5e, D as _0x2e7209, E as _0x44a82e, F as _0x1b4001, G as _0x1901e9, H as _0x50f11b, I as _0x1400d8, J as _0x1e168d, K as _0x15396d, L as _0x2659fd, N as _0x18c3da, O as _0x2bdf60, P as _0x1ad7e2, R as _0x19ba99, T as _0x5cadeb, U as _0x581df4, W as _0x5b973f, X as _0x462aa3, Y as _0x23cd3e, Z as _0xcbe47f, _ as _0x3d4519, a as _0x5c792b, aa as _0x51258a, b as _0xd61431, ba as _0x489bd1, c as _0x1879c4, ca as _0x2f2a30, d as _0xfe1261, da as _0x3d8ad4, e as _0x2c5cda, ea as _0x1d9cd9, f as _0x4988d7, g as _0xe0ce3f, ga as _0x2d52b1, h as _0x3b3e3e, ha as _0x18e50d, i as _0x1df6d0, ia as _0x13564f, j as _0x42bbf3, ja as _0x8fd40b, k as _0x2cb3ae, ka as _0x2c96ae, l as _0x1aab5a, la as _0x2940e6, m as _0x1852b9, ma as _0x12f28e, n as _0x502ae8, o as _0x57f6fd, p as _0x82cdc7, pa as _0x2ec5b1, q as _0xa393e1, qa as _0x366407, ra as _0x47819e, s as _0x33ed52, u as _0x27495e, w as _0x5884da, x as _0x3b8c50, z as _0x367a29 } from "./c-XVFYWZC5.js?v=20261209f";
+import { $ as _0x47000d, B as _0x2b8b5e, D as _0x2e7209, E as _0x44a82e, F as _0x1b4001, G as _0x1901e9, H as _0x50f11b, I as _0x1400d8, J as _0x1e168d, K as _0x15396d, L as _0x2659fd, N as _0x18c3da, O as _0x2bdf60, P as _0x1ad7e2, R as _0x19ba99, T as _0x5cadeb, U as _0x581df4, W as _0x5b973f, X as _0x462aa3, Y as _0x23cd3e, Z as _0xcbe47f, _ as _0x3d4519, a as _0x5c792b, aa as _0x51258a, b as _0xd61431, ba as _0x489bd1, c as _0x1879c4, ca as _0x2f2a30, d as _0xfe1261, da as _0x3d8ad4, e as _0x2c5cda, ea as _0x1d9cd9, f as _0x4988d7, g as _0xe0ce3f, ga as _0x2d52b1, h as _0x3b3e3e, ha as _0x18e50d, i as _0x1df6d0, ia as _0x13564f, j as _0x42bbf3, ja as _0x8fd40b, k as _0x2cb3ae, ka as _0x2c96ae, l as _0x1aab5a, la as _0x2940e6, m as _0x1852b9, ma as _0x12f28e, n as _0x502ae8, o as _0x57f6fd, p as _0x82cdc7, pa as _0x2ec5b1, q as _0xa393e1, qa as _0x366407, ra as _0x47819e, s as _0x33ed52, u as _0x27495e, w as _0x5884da, x as _0x3b8c50, z as _0x367a29 } from "./c-XVFYWZC5.js?v=20261209o";
 import { a as _0x42d87e } from "./c-Z6SMJ3PX.js";
 import * as _0x31bc7f from "./three-2JIHWPBW.js";
 import * as _0x48f0c7 from "./three-2JIHWPBW.js";
@@ -9280,8 +9280,8 @@ var no;
 var F;
 var chair = null;
 function mkchair() {
-  let _0x4a3e1f = new _0x31bc7f.Group();
-  let _0x51e3c4 = new _0x31bc7f.MeshPhongMaterial({
+  let g = new _0x31bc7f.Group();
+  let glass = new _0x31bc7f.MeshPhongMaterial({
     color: 0x8fb8e8,
     transparent: true,
     opacity: 0.16,
@@ -9290,43 +9290,41 @@ function mkchair() {
     side: _0x31bc7f.FrontSide,
     depthWrite: false
   });
-  let _0x3e2a0e = new _0x31bc7f.LineBasicMaterial({
+  let wire = new _0x31bc7f.LineBasicMaterial({
     color: 0x6f9bd1,
     transparent: true,
     opacity: 0.9
   });
-  let _0x4f0c1b = (_0x3a6e5f, _0x2c1f76, _0x5d0a3c, _0x1e0f3b, _0x4d2c9a = 0, _0x5f1a2b = true) => {
-    let _0x2b5e6c = new _0x31bc7f.Group();
-    _0x2b5e6c.position.set(_0x2c1f76, _0x5d0a3c, _0x1e0f3b);
-    _0x2b5e6c.rotation.x = _0x4d2c9a;
-    if (_0x5f1a2b) {
-      _0x2b5e6c.add(new _0x31bc7f.Mesh(_0x3a6e5f, _0x51e3c4));
-    }
-    _0x2b5e6c.add(new _0x31bc7f.LineSegments(new _0x31bc7f.EdgesGeometry(_0x3a6e5f), _0x3e2a0e));
-    _0x4a3e1f.add(_0x2b5e6c);
-    return _0x2b5e6c;
+  let mkBox = (w, h, d, x, y, z, solid = true, rx = 0) => {
+    let grp = new _0x31bc7f.Group();
+    grp.position.set(x, y, z);
+    grp.rotation.x = rx;
+    let box = new _0x31bc7f.BoxGeometry(w, h, d);
+    if (solid) grp.add(new _0x31bc7f.Mesh(box, glass));
+    grp.add(new _0x31bc7f.LineSegments(new _0x31bc7f.EdgesGeometry(box), wire));
+    g.add(grp);
+    return grp;
   };
-  _0x4f0c1b(new _0x31bc7f.BoxGeometry(0.46, 0.055, 0.42), 0, 0.55, -0.05);
-  _0x4f0c1b(new _0x31bc7f.BoxGeometry(0.40, 0.18, 0.035), 0, 0.72, -0.25, -0.10, false);
-  for (let _0x2c7a1 of [-1, 1]) {
-    _0x4f0c1b(new _0x31bc7f.BoxGeometry(0.024, 0.18, 0.024), _0x2c7a1 * 0.18, 0.64, -0.21);
-  }
-  for (let _0x2e0b1d of [-1, 1]) {
-    for (let _0x45a0c1 of [-0.22, 0.08]) {
-      let _0x4b7d3a = new _0x31bc7f.Mesh(new _0x31bc7f.CylinderGeometry(0.012, 0.014, 0.55, 10), _0x51e3c4);
-      _0x4b7d3a.position.set(_0x2e0b1d * 0.19, 0.275, _0x45a0c1);
-      _0x4a3e1f.add(_0x4b7d3a);
+  // 矮凳座面：顶面在 y=0
+  mkBox(0.42, 0.055, 0.34, 0, -0.028, 0);
+  // 四条短腿：几何高 0.5，顶端固定在 y=0，长度由 scale.y 自适应
+  let legs = [];
+  for (let s of [-1, 1]) {
+    for (let t of [-1, 1]) {
+      let grp = new _0x31bc7f.Group();
+      let cyl = new _0x31bc7f.CylinderGeometry(0.013, 0.017, 0.5, 10);
+      cyl.translate(0, -0.25, 0);
+      grp.add(new _0x31bc7f.Mesh(cyl, glass));
+      grp.add(new _0x31bc7f.LineSegments(new _0x31bc7f.EdgesGeometry(cyl), wire));
+      grp.position.set(s * 0.19, 0, t * 0.15);
+      g.add(grp);
+      legs.push(grp);
     }
-    let _0x3d7a6f = new _0x31bc7f.Mesh(new _0x31bc7f.CylinderGeometry(0.009, 0.009, 0.38, 8), _0x51e3c4);
-    _0x3d7a6f.position.set(_0x2e0b1d * 0.19, 0.18, -0.07);
-    _0x3d7a6f.rotation.z = Math.PI / 2;
-    _0x4a3e1f.add(_0x3d7a6f);
   }
-  _0x4a3e1f.traverse(_0x1b4a24 => {
-    _0x1b4a24.renderOrder = 1;
-  });
-  _0x4a3e1f.visible = false;
-  return _0x4a3e1f;
+  g.userData = { legs };
+  g.traverse(_0x1b4a24 => { _0x1b4a24.renderOrder = 1; });
+  g.visible = false;
+  return g;
 }
 var ri;
 var At;
@@ -12222,6 +12220,17 @@ function Ws(_0xadadf9, _0x51251a) {
   B.uniforms.floor.uFloorFade.value = _0x31bc7f.MathUtils.smoothstep(0.04 - it.position.y, 0, 0.04);
   ph();
   let _0x88699 = F.update(_0x4b1c33, _0x56f203);
+  if (chair && chair.visible) {
+    let pv = F.pelvisPoint(0, 0, 0);
+    let seatY = (pv && isFinite(pv[1])) ? pv[1] - 0.055 : 0.5;
+    let legH = Math.max(0.22, Math.min(0.68, seatY - F.floorY - 0.02));
+    chair.position.y = seatY;
+    for (let lg of chair.userData.legs) {
+      lg.scale.y = legH / 0.5;
+      lg.position.y = 0;
+    }
+  }
+
   if (q.scene === "bath") {
     js(_0x4b1c33);
   }

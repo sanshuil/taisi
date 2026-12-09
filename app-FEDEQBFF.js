@@ -9511,6 +9511,18 @@ async function lh() {
   B.scene.add(chair);
 
   F = new Pn(Ke.collision, B, no.collision);
+  setTimeout(async () => {
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+    const out = [];
+    for (const nm of ["lean", "seiza", "duck", "mleg"]) {
+      try { window.__app.setPose(nm); } catch (e) { out.push(nm + ":ERR"); continue; }
+      await sleep(1600);
+      const a = F.legs[0].axis;
+      const ys = a.map(p => p[1]);
+      out.push(nm + " hip" + a[0][1].toFixed(2) + " knee" + a[2][1].toFixed(2) + " kneeZ" + a[2][2].toFixed(2) + " foot" + ys[ys.length-1].toFixed(2) + " footZ" + a[a.length-1][2].toFixed(2) + " min" + Math.min(...ys).toFixed(2));
+    }
+    document.title = out.join(" || ").slice(0, 235);
+  }, 12000);
 
 
   ri = F.surface;

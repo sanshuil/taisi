@@ -2925,32 +2925,30 @@ var ht = {
   },
   mleg: {
     label: "M 字开腿",
-    chair: true,
-    drop: 0.35,
-    pelvis: {
-      pitch: 6
-    },
     legs: [{
-      x: y - 0.016,
-      z: 0.035,
-      yaw: 32,
+      x: y - 0.02,
+      z: -0.045,
+      yaw: -42,
       twist: -8,
       roll: -10,
-      valgus: 26,
-      pitch: -32,
-      knee: 85,
-      heel: 18
+      valgus: 12,
+      pitch: -34,
+      knee: 116,
+      heel: 42
     }, {
-      x: y - 0.016,
-      z: 0.035,
-      yaw: 32,
-      twist: -8,
-      roll: -10,
-      valgus: 26,
-      pitch: -32,
-      knee: 85,
-      heel: 18
+      x: y - 0.02,
+      z: 0.045,
+      yaw: 42,
+      twist: 8,
+      roll: 10,
+      valgus: 12,
+      pitch: -34,
+      knee: 116,
+      heel: 42
     }],
+    pelvis: {
+      pitch: 4
+    },
     waist: {
       pitch: 2
     }
@@ -2988,25 +2986,25 @@ var ht = {
   duck: {
     label: "鸭子坐",
     legs: [{
-      x: y - 0.075,
-      z: -0.12,
-      yaw: -48,
-      twist: -10,
-      roll: -14,
-      valgus: 8,
-      pitch: -50,
-      knee: 138,
-      heel: 55
+      x: y - 0.045,
+      z: -0.035,
+      yaw: -10,
+      twist: -6,
+      roll: -18,
+      valgus: 22,
+      pitch: -62,
+      knee: 132,
+      heel: 58
     }, {
-      x: y - 0.075,
-      z: 0.12,
-      yaw: 48,
-      twist: 10,
-      roll: 14,
-      valgus: 8,
-      pitch: -50,
-      knee: 138,
-      heel: 55
+      x: y - 0.045,
+      z: 0.035,
+      yaw: 10,
+      twist: 6,
+      roll: 18,
+      valgus: 22,
+      pitch: -62,
+      knee: 132,
+      heel: 58
     }],
     pelvis: {
       pitch: -4

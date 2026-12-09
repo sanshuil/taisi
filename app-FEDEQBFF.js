@@ -9490,6 +9490,7 @@ async function lh() {
   B.blank.image.data[3] = 0;
   chair = mkchair();
   B.scene.add(chair);
+
   F = new Pn(Ke.collision, B, no.collision);
   ri = F.surface;
   let _0x3ac525 = B.legs.map(_0x3d486e => ({
@@ -12220,19 +12221,19 @@ function Ws(_0xadadf9, _0x51251a) {
   B.uniforms.floor.uFloorFade.value = _0x31bc7f.MathUtils.smoothstep(0.04 - it.position.y, 0, 0.04);
   ph();
   let _0x88699 = F.update(_0x4b1c33, _0x56f203);
-  if (chair && chair.visible) {
-    let pv = F.pelvisPoint(0, 0, 0);
-    let seatY = (pv && isFinite(pv[1])) ? pv[1] - 0.055 : 0.5;
-    try {
-      let dbg = document.getElementById("dbgout");
-      if (!dbg) { dbg = document.createElement("div"); dbg.id = "dbgout"; dbg.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:99999;background:#000;color:#0f0;font:11px monospace;padding:4px 8px;border-radius:6px;pointer-events:none;"; document.body.appendChild(dbg); }
-      dbg.textContent = "pose=" + F.name + " pelvisY=" + (pv?pv[1].toFixed(3):"na") + " seatY=" + seatY.toFixed(3) + " floorY=" + (F.floorY||0).toFixed(3);
-    } catch(e){}
-    let legH = Math.max(0.22, Math.min(0.68, seatY - F.floorY - 0.02));
-    chair.position.y = seatY;
-    for (let lg of chair.userData.legs) {
-      lg.scale.y = legH / 0.5;
-      lg.position.y = 0;
+  if (chair) {
+    let pvW = F.pelvisPoint(0.006, 0.886, 0.02);
+    let grW = F.pelvisPoint(0, 0, 0);
+    let seatY = (pvW && isFinite(pvW[1])) ? pvW[1] - 0.10 : 0.5;
+    let grY = (grW && isFinite(grW[1])) ? grW[1] : 0;
+    let footWY = grY;
+    let legH = Math.max(0.25, Math.min(0.95, seatY - grY + 0.01));
+    if (chair.visible) {
+      chair.position.y = seatY;
+      for (let lg of chair.userData.legs) {
+        lg.scale.y = legH / 0.5;
+        lg.position.y = 0;
+      }
     }
   }
 

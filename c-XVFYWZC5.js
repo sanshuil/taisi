@@ -2779,6 +2779,8 @@ var ht = {
   },
   sitcross: {
     label: "翘二郎腿",
+    drop: 0.04,
+    chair: true,
     pelvis: {
       pitch: 10
     },
@@ -2789,18 +2791,18 @@ var ht = {
       twist: 20,
       roll: -10,
       valgus: 20,
-      pitch: -42,
-      knee: 88,
-      heel: 44
+      pitch: -55,
+      knee: 106,
+      heel: 40
     }, {
       x: y + 0.006,
       z: -0.012,
       yaw: 18,
       roll: -4,
       valgus: 5,
-      pitch: -8,
-      knee: 22,
-      heel: 20
+      pitch: -30,
+      knee: 58,
+      heel: 24
     }],
     waist: {
       roll: 5
@@ -2808,6 +2810,8 @@ var ht = {
   },
   sitside: {
     label: "侧坐",
+    drop: 0.04,
+    chair: true,
     pelvis: {
       pitch: 8
     },
@@ -2918,9 +2922,103 @@ var ht = {
     waist: {
       pitch: -8
     }
+  },
+  mleg: {
+    label: "M 字开腿",
+    drop: 0.06,
+    chair: true,
+    pelvis: {
+      pitch: 6
+    },
+    legs: [{
+      x: y - 0.03,
+      z: 0.035,
+      yaw: 30,
+      twist: -8,
+      roll: -10,
+      valgus: 24,
+      pitch: -40,
+      knee: 92,
+      heel: 36
+    }, {
+      x: y - 0.03,
+      z: 0.035,
+      yaw: 30,
+      twist: -8,
+      roll: -10,
+      valgus: 24,
+      pitch: -40,
+      knee: 92,
+      heel: 36
+    }],
+    waist: {
+      pitch: 2
+    }
+  },
+  seiza: {
+    label: "跪坐",
+    drop: 0.34,
+    legs: [{
+      x: y - 0.004,
+      z: -0.01,
+      yaw: -8,
+      twist: 6,
+      roll: -6,
+      valgus: 6,
+      pitch: -58,
+      knee: 120,
+      heel: 64
+    }, {
+      x: y - 0.004,
+      z: -0.01,
+      yaw: 8,
+      twist: 6,
+      roll: -6,
+      valgus: 6,
+      pitch: -58,
+      knee: 120,
+      heel: 64
+    }],
+    pelvis: {
+      pitch: -4
+    },
+    waist: {
+      pitch: 4
+    }
+  },
+  duck: {
+    label: "鸭子坐",
+    drop: 0.40,
+    legs: [{
+      x: y - 0.012,
+      z: 0.005,
+      yaw: 40,
+      twist: -8,
+      roll: -10,
+      valgus: 30,
+      pitch: -56,
+      knee: 122,
+      heel: 64
+    }, {
+      x: y - 0.012,
+      z: 0.005,
+      yaw: 40,
+      twist: -8,
+      roll: -10,
+      valgus: 30,
+      pitch: -56,
+      knee: 122,
+      heel: 64
+    }],
+    pelvis: {
+      pitch: -6
+    },
+    waist: {
+      pitch: 6
+    }
   }
 };
-var Ht = ["lean", "step", "kneein", "crossed", "together", "tiptoe", "arch", "point", "pigeon", "single", "wide", "vstep", "heelup", "side", "squat", "shy", "sitcross", "sitside", "kneel", "leglift", "leanback"];
+var Ht = ["lean", "step", "kneein", "crossed", "together", "tiptoe", "arch", "point", "pigeon", "single", "wide", "vstep", "heelup", "side", "squat", "shy", "sitcross", "sitside", "kneel", "leglift", "leanback", "mleg", "seiza", "duck"];
 var I0 = "lean";
 var _t = [["preset", "套装"], ["library", "素材库"], ["pose", "姿势"], ["style", "款式"], ["color", "颜色"], ["material", "材质"], ["pattern", "花纹"], ["fun", "彩蛋"]];
 var p0 = [["", "不变"], ["sakura", "变樱粉"], ["mist", "变雾蓝"], ["taro", "变香芋紫"], ["cherry", "变正红"]];

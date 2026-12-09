@@ -2779,8 +2779,8 @@ var ht = {
   },
   sitcross: {
     label: "翘二郎腿",
-    drop: 0.04,
     chair: true,
+    drop: 0.35,
     pelvis: {
       pitch: 10
     },
@@ -2810,8 +2810,8 @@ var ht = {
   },
   sitside: {
     label: "侧坐",
-    drop: 0.04,
     chair: true,
+    drop: 0.35,
     pelvis: {
       pitch: 8
     },
@@ -2925,8 +2925,8 @@ var ht = {
   },
   mleg: {
     label: "M 字开腿",
-    drop: 0.06,
     chair: true,
+    drop: 0.35,
     pelvis: {
       pitch: 6
     },
@@ -3124,6 +3124,18 @@ function j0(_0x84b048, _0x202472) {
     title: Pe[_0x212aae].label
   }]), "swatches");
   _0x1811a1.append(_0x4e97fd);
+  let _0x5f8e2a = m("button", {
+    class: "pill real-skin",
+    type: "button",
+    text: "真人肤质",
+    title: "换成更接近真人的暖肤色"
+  });
+  _0x5f8e2a.addEventListener("click", () => {
+    let _0x4c1e2d = !_0x5f8e2a.classList.contains("on");
+    _0x5f8e2a.classList.toggle("on", _0x4c1e2d);
+    if (window.__taisiSkin) window.__taisiSkin(_0x4c1e2d);
+  });
+  _0x1811a1.append(_0x5f8e2a);
   let _0x234ef4 = dt("preset", it.map((_0xc614a9, _0x30d2eb) => [String(_0x30d2eb), _0xc614a9.name, Bt[_0xc614a9.style]]));
   let _0x9a12cd = m("div", {
     class: "cards library",

@@ -2926,18 +2926,18 @@ var ht = {
   mleg: {
     label: "M 字开腿",
     legs: [{
-      x: y - 0.03,
+      x: 0.06,
       z: -0.01,
       yaw: 70,
-      pitch: -120,
-      knee: 170,
+      pitch: -70,
+      knee: 165,
       heel: 0
     }, {
-      x: y - 0.03,
+      x: 0.06,
       z: -0.01,
       yaw: -70,
-      pitch: -120,
-      knee: 170,
+      pitch: -70,
+      knee: 165,
       heel: 0
     }],
     pelvis: {
@@ -2950,36 +2950,37 @@ var ht = {
   seiza: {
     label: "跪坐",
     legs: [{
-      x: y - 0.03,
-      z: -0.01,
+      x: 0.075,
+      z: -0.02,
       pitch: -73,
       knee: 166,
       heel: 0
     }, {
-      x: y - 0.03,
-      z: -0.01,
+      x: 0.075,
+      z: -0.02,
       pitch: -73,
       knee: 166,
       heel: 0
     }],
     pelvis: {
-      pitch: -4
+      pitch: -13
     },
     waist: {
-      pitch: 4
-    }
+      pitch: 13
+    },
+    drop: 0.025
   },
   duck: {
     label: "鸭子坐",
     legs: [{
-      x: y - 0.04,
+      x: 0.06,
       z: -0.01,
       yaw: 41,
       pitch: -85,
       knee: 176,
       heel: 0
     }, {
-      x: y - 0.04,
+      x: 0.06,
       z: -0.01,
       yaw: -41,
       pitch: -85,
@@ -2991,7 +2992,8 @@ var ht = {
     },
     waist: {
       pitch: 4
-    }
+    },
+    drop: 0.02
   },
 };
 var Ht = ["lean", "step", "kneein", "crossed", "together", "tiptoe", "arch", "point", "pigeon", "single", "wide", "vstep", "heelup", "side", "squat", "shy", "sitcross", "sitside", "kneel", "leglift", "leanback", "mleg", "seiza", "duck"];

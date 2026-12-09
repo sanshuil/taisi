@@ -2957,30 +2957,29 @@ var ht = {
   },
   seiza: {
     label: "跪坐",
-    drop: 0.34,
     legs: [{
-      x: y - 0.004,
-      z: -0.01,
-      yaw: -8,
+      x: y - 0.008,
+      z: -0.028,
+      yaw: -6,
       twist: 6,
-      roll: -6,
+      roll: -4,
       valgus: 6,
-      pitch: -38,
-      knee: 92,
-      heel: 20
+      pitch: -58,
+      knee: 128,
+      heel: 44
     }, {
-      x: y - 0.004,
-      z: -0.01,
-      yaw: 8,
+      x: y - 0.008,
+      z: 0.028,
+      yaw: 6,
       twist: 6,
-      roll: -6,
+      roll: 4,
       valgus: 6,
-      pitch: -38,
-      knee: 92,
-      heel: 20
+      pitch: -58,
+      knee: 128,
+      heel: 44
     }],
     pelvis: {
-      pitch: 8
+      pitch: 2
     },
     waist: {
       pitch: -2
@@ -2988,33 +2987,32 @@ var ht = {
   },
   duck: {
     label: "鸭子坐",
-    drop: 0.40,
     legs: [{
-      x: y - 0.012,
-      z: 0.005,
-      yaw: 38,
-      twist: -8,
-      roll: -10,
-      valgus: 28,
-      pitch: -36,
-      knee: 96,
-      heel: 22
+      x: y - 0.080,
+      z: -0.12,
+      yaw: -50,
+      twist: -10,
+      roll: -14,
+      valgus: 10,
+      pitch: -70,
+      knee: 145,
+      heel: 55
     }, {
-      x: y - 0.012,
-      z: 0.005,
-      yaw: 38,
-      twist: -8,
-      roll: -10,
-      valgus: 28,
-      pitch: -36,
-      knee: 96,
-      heel: 22
+      x: y - 0.080,
+      z: 0.12,
+      yaw: 50,
+      twist: 10,
+      roll: 14,
+      valgus: 10,
+      pitch: -70,
+      knee: 145,
+      heel: 55
     }],
     pelvis: {
-      pitch: 6
+      pitch: -4
     },
     waist: {
-      pitch: 4
+      pitch: 6
     }
   },
 };

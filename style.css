@@ -465,3 +465,19 @@ body.short .guide-text p { margin: 4px 0 6px; }
 #materials .cards[data-key="library"] .libcard { min-width: 0; padding: 9px 10px; border-radius: 12px; background: var(--well); box-shadow: 0 0 0 1px var(--hairline); color: var(--ink-soft); font-size: 12px; text-align: left; white-space: normal; }
 #materials .cards[data-key="library"] .libcard:active { transform: scale(.97); }
 #materials .cards[data-key="library"] .libcard.on { color: var(--ink-strong); font-weight: 600; box-shadow: 0 0 0 2px var(--accent); }
+
+/* 真人肤质开关：放在颜色面板的色卡旁边，点一下切暖肤色。 */
+.chips .pill.real-skin {
+  height: 30px;
+  align-self: center;
+  padding: 0 12px;
+  background: linear-gradient(135deg, #f3d0bd, #d9a184);
+  color: #5b3a2e;
+  border-color: rgba(120, 80, 60, .25);
+  font-size: 12px;
+  letter-spacing: .02em;
+}
+.chips .pill.real-skin.on {
+  box-shadow: 0 0 0 2px var(--ink);
+  background: linear-gradient(135deg, #e8b89b, #c98d72);
+}

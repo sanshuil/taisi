@@ -9492,6 +9492,7 @@ async function lh() {
   B.scene.add(chair);
 
   F = new Pn(Ke.collision, B, no.collision);
+
   ri = F.surface;
   let _0x3ac525 = B.legs.map(_0x3d486e => ({
     geometry: Ke.stockingLow,
@@ -12222,14 +12223,13 @@ function Ws(_0xadadf9, _0x51251a) {
   ph();
   let _0x88699 = F.update(_0x4b1c33, _0x56f203);
   if (chair) {
-    let pvW = F.pelvisPoint(0.006, 0.886, 0.02);
-    let grW = F.pelvisPoint(0, 0, 0);
-    let seatY = (pvW && isFinite(pvW[1])) ? pvW[1] - 0.10 : 0.5;
-    let grY = (grW && isFinite(grW[1])) ? grW[1] : 0;
-    let footWY = grY;
+    let mid = F.pelvisPoint(0.006, 0.55, 0.02);
+    let root = F.pelvisPoint(0, 0, 0);
+    let seatY = (mid && isFinite(mid[1])) ? mid[1] - 0.05 : 0.5;
+    let grY = (root && isFinite(root[1])) ? root[1] : 0;
     let legH = Math.max(0.25, Math.min(0.95, seatY - grY + 0.01));
     if (chair.visible) {
-      chair.position.y = seatY;
+      chair.position.set(root[0] - 0.02, seatY, root[2] - 0.05);
       for (let lg of chair.userData.legs) {
         lg.scale.y = legH / 0.5;
         lg.position.y = 0;

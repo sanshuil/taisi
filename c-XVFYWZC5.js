@@ -2925,30 +2925,29 @@ var ht = {
   },
   mleg: {
     label: "M 字开腿",
-    drop: -0.202,
     legs: [{
       x: y - 0.02,
-      z: -0.045,
-      yaw: -42,
+      z: -0.05,
+      yaw: -40,
       twist: -8,
-      roll: -10,
-      valgus: 12,
-      pitch: -30,
-      knee: 96,
-      heel: 40
+      roll: -12,
+      valgus: 16,
+      pitch: -78,
+      knee: 158,
+      heel: 70
     }, {
       x: y - 0.02,
-      z: 0.045,
-      yaw: 42,
+      z: 0.05,
+      yaw: 40,
       twist: 8,
-      roll: 10,
-      valgus: 12,
-      pitch: -30,
-      knee: 96,
-      heel: 40
+      roll: 12,
+      valgus: 16,
+      pitch: -78,
+      knee: 158,
+      heel: 70
     }],
     pelvis: {
-      pitch: 4
+      pitch: 2
     },
     waist: {
       pitch: 2
@@ -2956,27 +2955,26 @@ var ht = {
   },
   seiza: {
     label: "跪坐",
-    drop: -0.333,
     legs: [{
       x: y - 0.055,
       z: -0.03,
       yaw: -4,
-      twist: 4,
+      twist: 2,
       roll: -3,
       valgus: 5,
-      pitch: -86,
-      knee: 98,
-      heel: 62
+      pitch: -80,
+      knee: 165,
+      heel: 70
     }, {
       x: y - 0.055,
       z: 0.03,
       yaw: 4,
-      twist: 4,
+      twist: 2,
       roll: 3,
       valgus: 5,
-      pitch: -86,
-      knee: 98,
-      heel: 62
+      pitch: -80,
+      knee: 165,
+      heel: 70
     }],
     pelvis: {
       pitch: 2
@@ -2987,33 +2985,32 @@ var ht = {
   },
   duck: {
     label: "鸭子坐",
-    drop: -0.211,
     legs: [{
       x: y - 0.045,
       z: -0.035,
-      yaw: -10,
+      yaw: -12,
       twist: -6,
-      roll: -18,
-      valgus: 22,
-      pitch: -78,
-      knee: 100,
-      heel: 64
+      roll: -16,
+      valgus: 24,
+      pitch: -80,
+      knee: 162,
+      heel: 70
     }, {
       x: y - 0.045,
       z: 0.035,
-      yaw: 10,
+      yaw: 12,
       twist: 6,
-      roll: 18,
-      valgus: 22,
-      pitch: -78,
-      knee: 100,
-      heel: 64
+      roll: 16,
+      valgus: 24,
+      pitch: -80,
+      knee: 162,
+      heel: 70
     }],
     pelvis: {
-      pitch: -4
+      pitch: 0
     },
     waist: {
-      pitch: 6
+      pitch: 2
     }
   },
 };

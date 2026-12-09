@@ -1,4 +1,4 @@
-import { A as _0x3a0ee3, B as _0xecd295, C as _0x41d076, G as _0x57d522, H as _0x27f5de, L as _0x10abcd, M as _0x2ec9ed, P as _0x35ea2d, Q as _0x96030f, R as _0x16d974, S as _0x575cb9, U as _0x32d467, V as _0x560222, _ as _0x5711e3, ca as _0x51c36b, da as _0x1f7ab, fa as _0x4ca1b6, ga as _0x42fdb1, ka as _0x5b09cc, la as _0x359f21, na as _0x5abd6d, oa as _0x13e2ba, q as _0x39637b, r as _0xaa8661, s as _0x17b89c, t as _0x116f60, u as _0x11941d, v as _0xfd64c2, w as _0x4dad75, x as _0x183914, y as _0xad8861, z as _0x56122d } from "./c-XVFYWZC5.js?v=961d8a6";
+import { A as _0x3a0ee3, B as _0xecd295, C as _0x41d076, G as _0x57d522, H as _0x27f5de, L as _0x10abcd, M as _0x2ec9ed, P as _0x35ea2d, Q as _0x96030f, R as _0x16d974, S as _0x575cb9, U as _0x32d467, V as _0x560222, _ as _0x5711e3, ca as _0x51c36b, da as _0x1f7ab, fa as _0x4ca1b6, ga as _0x42fdb1, ka as _0x5b09cc, la as _0x359f21, na as _0x5abd6d, oa as _0x13e2ba, q as _0x39637b, r as _0xaa8661, s as _0x17b89c, t as _0x116f60, u as _0x11941d, v as _0xfd64c2, w as _0x4dad75, x as _0x183914, y as _0xad8861, z as _0x56122d } from "./c-XVFYWZC5.js?v=b079f7f";
 import "./c-Z6SMJ3PX.js";
 var Re = 3;
 var S = (_0x40b759, _0x39380c) => ({
@@ -897,7 +897,7 @@ function T(_0x5821a4 = "register", _0xa6b6ad = nt) {
   });
   E("auth", _0x5821a4 === "register" ? "注册" : "登录", [e("h2", {
     class: "m-title",
-    text: "雨丝会员"
+    text: "泰丝会员"
   }), _0x4e210d, _0x2e6d94]);
   _0x5d89b0(_0x5821a4);
   if (matchMedia("(pointer: fine)").matches) {

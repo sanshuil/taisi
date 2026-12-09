@@ -305,7 +305,7 @@ function H(_0x4f7552 = "register", _0x25791c = z) {
   });
   T("auth", _0x4f7552 === "register" ? "注册" : "登录", [t("h2", {
     class: "m-title",
-    text: "雨丝账号"
+    text: "泰丝账号"
   }), _0x6d11d6, _0x1cb776]);
   _0x1d23dc(_0x4f7552);
   if (matchMedia("(pointer: fine)").matches) {

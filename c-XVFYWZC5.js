@@ -895,7 +895,7 @@ var Ve = {
     id: 3
   },
   words: {
-    label: "雨丝",
+    label: "泰丝",
     id: 4
   }
 };

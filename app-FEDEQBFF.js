@@ -12255,13 +12255,17 @@ function Ws(_0xadadf9, _0x51251a) {
   ph();
   let _0x88699 = F.update(_0x4b1c33, _0x56f203);
   if (chair) {
-    let hipJ = F.pelvisPoint(0, 0.85, 0);
-    let root = F.pelvisPoint(0, 0, 0);
-    let seatY = (hipJ && isFinite(hipJ[1])) ? hipJ[1] - 0.075 : 0.5;
-    let grY = (root && isFinite(root[1])) ? root[1] : 0;
-    let legH = Math.max(0.25, Math.min(0.95, seatY - grY + 0.01));
+    // 用两侧真实髋关节的中点定位椅面：臀部落座正中，椅子随角色一起动
+    let _0x5a1 = F.legs[0].axis[0];
+    let _0x5a2 = F.legs[1].axis[0];
+    let _0x5cx = (_0x5a1[0] + _0x5a2[0]) / 2;
+    let _0x5cz = (_0x5a1[2] + _0x5a2[2]) / 2;
+    let _0x5cy = Math.min(_0x5a1[1], _0x5a2[1]);
+    let seatY = isFinite(_0x5cy) ? _0x5cy - 0.072 : 0.46;
+    let grY = isFinite(F.floorY) ? F.floorY : 0;
+    let legH = Math.max(0.25, Math.min(0.95, seatY - grY + 0.004));
     if (chair.visible) {
-      chair.position.set(root[0] - 0.02, seatY, root[2] - 0.05);
+      chair.position.set(_0x5cx, seatY, _0x5cz + 0.015);
       for (let lg of chair.userData.legs) {
         lg.scale.y = legH / 0.5;
         lg.position.y = 0;

@@ -2782,30 +2782,30 @@ var ht = {
     chair: true,
     drop: 0,
     pelvis: {
-      pitch: 10
+      pitch: 8
     },
     legs: [{
-      x: y - 0.012,
-      z: 0.032,
-      yaw: -26,
-      twist: 20,
-      roll: -10,
-      valgus: 20,
-      pitch: -48,
-      knee: 98,
-      heel: 34
+      x: y + 0.02,
+      z: 0.03,
+      yaw: -18,
+      twist: 22,
+      roll: -12,
+      valgus: 14,
+      pitch: -96,
+      knee: 88,
+      heel: 26
     }, {
-      x: y + 0.006,
-      z: -0.012,
-      yaw: 18,
-      roll: -4,
-      valgus: 5,
-      pitch: -28,
-      knee: 52,
-      heel: 20
+      x: y - 0.01,
+      z: 0.01,
+      yaw: 6,
+      roll: -2,
+      valgus: 4,
+      pitch: -84,
+      knee: 96,
+      heel: 14
     }],
     waist: {
-      roll: 5
+      roll: 4
     }
   },
   sitside: {
@@ -2816,24 +2816,24 @@ var ht = {
       pitch: 8
     },
     legs: [{
-      x: y - 0.01,
-      z: 0.024,
+      x: y + 0.02,
+      z: 0.03,
       yaw: -14,
-      twist: 14,
-      roll: -8,
-      valgus: 16,
-      pitch: -40,
-      knee: 92,
-      heel: 26
+      twist: 20,
+      roll: -14,
+      valgus: 12,
+      pitch: -92,
+      knee: 86,
+      heel: 22
     }, {
-      x: y - 0.004,
-      z: -0.008,
-      yaw: 8,
-      roll: -3,
+      x: y - 0.008,
+      z: 0.012,
+      yaw: 12,
+      roll: -4,
       valgus: 5,
-      pitch: -12,
-      knee: 40,
-      heel: 8
+      pitch: -88,
+      knee: 92,
+      heel: 12
     }],
     waist: {
       roll: 8

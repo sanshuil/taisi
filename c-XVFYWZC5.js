@@ -2973,29 +2973,31 @@ var ht = {
   duck: {
     label: "鸭子坐",
     legs: [{
-      x: 0.075,
-      z: -0.02,
-      yaw: 35,
-      valgus: 12,
-      pitch: -73,
-      knee: 166,
-      heel: 0
+      x: 0.06,
+      z: -0.01,
+      yaw: 30,
+      valgus: 20,
+      pitch: -85,
+      knee: 172,
+      heel: 0,
+      ankle: 125
     }, {
-      x: 0.075,
-      z: -0.02,
-      yaw: 35,
-      valgus: 12,
-      pitch: -73,
-      knee: 166,
-      heel: 0
+      x: 0.06,
+      z: -0.01,
+      yaw: 30,
+      valgus: 20,
+      pitch: -85,
+      knee: 172,
+      heel: 0,
+      ankle: 125
     }],
     pelvis: {
-      pitch: -13
+      pitch: -4
     },
     waist: {
-      pitch: 13
+      pitch: 4
     },
-    drop: 0.025
+    drop: 0.02
   },
 };
 var Ht = ["lean", "step", "kneein", "crossed", "together", "tiptoe", "arch", "point", "pigeon", "single", "wide", "vstep", "heelup", "side", "squat", "shy", "sitcross", "sitside", "kneel", "leglift", "leanback", "mleg", "seiza", "duck"];

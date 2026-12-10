@@ -2928,16 +2928,16 @@ var ht = {
     legs: [{
       x: 0.06,
       z: -0.01,
-      yaw: -85,
-      pitch: -70,
-      knee: 160,
+      yaw: 35,
+      pitch: -140,
+      knee: 110,
       heel: 0
     }, {
       x: 0.06,
       z: -0.01,
-      yaw: -85,
-      pitch: -70,
-      knee: 160,
+      yaw: 35,
+      pitch: -140,
+      knee: 110,
       heel: 0
     }],
     pelvis: {
@@ -2975,17 +2975,21 @@ var ht = {
     legs: [{
       x: 0.06,
       z: -0.01,
-      yaw: 20,
-      pitch: -73,
-      knee: 166,
-      heel: 0
+      yaw: 30,
+      valgus: 20,
+      pitch: -85,
+      knee: 175,
+      heel: 0,
+      ankle: 150
     }, {
       x: 0.06,
       z: -0.01,
-      yaw: 20,
-      pitch: -73,
-      knee: 166,
-      heel: 0
+      yaw: 30,
+      valgus: 20,
+      pitch: -85,
+      knee: 175,
+      heel: 0,
+      ankle: 150
     }],
     pelvis: {
       pitch: -4

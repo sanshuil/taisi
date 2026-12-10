@@ -2978,18 +2978,18 @@ var ht = {
       yaw: 30,
       valgus: 20,
       pitch: -85,
-      knee: 175,
+      knee: 172,
       heel: 0,
-      ankle: 150
+      ankle: 125
     }, {
       x: 0.06,
       z: -0.01,
       yaw: 30,
       valgus: 20,
       pitch: -85,
-      knee: 175,
+      knee: 172,
       heel: 0,
-      ankle: 150
+      ankle: 125
     }],
     pelvis: {
       pitch: -4

@@ -28,8 +28,11 @@ type StageTool = 'orbit' | 'pull' | 'splash';
 interface MeshDeformRecord {
   mesh: THREE.Mesh;
   basePositions: Float32Array;
-  currentOffsets: Float32Array;
-  velocities: Float32Array;
+  activeIndices: number[];
+  activeWeights: number[];
+  /** Current 3D local-space pull displacement applied to activeIndices */
+  pullOffset: THREE.Vector3;
+  pullVel: THREE.Vector3;
   dirty: boolean;
 }
 
@@ -209,8 +212,10 @@ export const Glb3DStageView: React.FC = () => {
           deformRecordsRef.current.push({
             mesh: child,
             basePositions: base,
-            currentOffsets: new Float32Array(base.length),
-            velocities: new Float32Array(base.length),
+            activeIndices: [],
+            activeWeights: [],
+            pullOffset: new THREE.Vector3(),
+            pullVel: new THREE.Vector3(),
             dirty: false,
           });
         }
@@ -408,13 +413,52 @@ export const Glb3DStageView: React.FC = () => {
         const rec = deformRecordsRef.current.find((r) => r.mesh === hit.object);
         if (!rec) return;
         controls.enabled = false;
+
+        // Restore any previous displaced subset before starting a new pull
+        if (rec.activeIndices.length > 0) {
+          const posAttr = rec.mesh.geometry.attributes.position as THREE.BufferAttribute;
+          for (const vi of rec.activeIndices) {
+            const b = vi * 3;
+            posAttr.setXYZ(vi, rec.basePositions[b], rec.basePositions[b + 1], rec.basePositions[b + 2]);
+          }
+          posAttr.needsUpdate = true;
+        }
+
+        const hitLocal = rec.mesh.worldToLocal(hit.point.clone());
+        const worldScale = new THREE.Vector3();
+        rec.mesh.getWorldScale(worldScale);
+        const avgScale = Math.max(1e-4, (Math.abs(worldScale.x) + Math.abs(worldScale.y) + Math.abs(worldScale.z)) / 3);
+        const radius = 0.15 / avgScale;
+        const r2 = 2 * radius * radius;
+        const maxDist2 = radius * radius * 5.5;
+
+        // Precompute affected vertex subset ONCE on pointerdown
+        const indices: number[] = [];
+        const weights: number[] = [];
+        const base = rec.basePositions;
+        for (let i = 0; i < base.length; i += 3) {
+          const dx = base[i] - hitLocal.x;
+          const dy = base[i + 1] - hitLocal.y;
+          const dz = base[i + 2] - hitLocal.z;
+          const dist2 = dx * dx + dy * dy + dz * dz;
+          if (dist2 <= maxDist2) {
+            indices.push(i / 3);
+            weights.push(Math.exp(-dist2 / r2));
+          }
+        }
+        rec.activeIndices = indices;
+        rec.activeWeights = weights;
+        rec.pullOffset.set(0, 0, 0);
+        rec.pullVel.set(0, 0, 0);
+        rec.dirty = indices.length > 0;
+
         const camDir = new THREE.Vector3();
         camera.getWorldDirection(camDir);
         const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(camDir.negate(), hit.point);
         pullStateRef.current = {
           active: true,
           record: rec,
-          hitLocal: rec.mesh.worldToLocal(hit.point.clone()),
+          hitLocal,
           dragPlane: plane,
           startWorld: hit.point.clone(),
         };
@@ -432,43 +476,28 @@ export const Glb3DStageView: React.FC = () => {
       const deltaWorld = currentWorld.sub(ps.startWorld);
       if (deltaWorld.length() > 0.18) deltaWorld.setLength(0.18);
 
-      // Accurately transform world displacement into mesh local space
       const targetWorld = ps.startWorld.clone().add(deltaWorld);
       const startLocal = ps.record.mesh.worldToLocal(ps.startWorld.clone());
       const targetLocal = ps.record.mesh.worldToLocal(targetWorld);
       const deltaLocal = targetLocal.sub(startLocal);
 
-      // Compute local-space influence radius proportional to mesh world scale
-      const worldScale = new THREE.Vector3();
-      ps.record.mesh.getWorldScale(worldScale);
-      const avgScale = Math.max(1e-4, (Math.abs(worldScale.x) + Math.abs(worldScale.y) + Math.abs(worldScale.z)) / 3);
-      const radius = 0.15 / avgScale;
-      const r2 = 2 * radius * radius;
-      const maxDist2 = radius * radius * 6;
-
-      const { basePositions, currentOffsets, mesh } = ps.record;
+      ps.record.pullOffset.copy(deltaLocal);
+      const { basePositions, activeIndices, activeWeights, mesh } = ps.record;
       const posAttr = mesh.geometry.attributes.position as THREE.BufferAttribute;
 
-      for (let i = 0; i < basePositions.length; i += 3) {
-        const dx = basePositions[i] - ps.hitLocal.x;
-        const dy = basePositions[i + 1] - ps.hitLocal.y;
-        const dz = basePositions[i + 2] - ps.hitLocal.z;
-        const dist2 = dx * dx + dy * dy + dz * dz;
-        if (dist2 > maxDist2) continue;
-        const w = Math.exp(-dist2 / r2);
-        currentOffsets[i] = deltaLocal.x * w;
-        currentOffsets[i + 1] = deltaLocal.y * w;
-        currentOffsets[i + 2] = deltaLocal.z * w;
+      for (let k = 0; k < activeIndices.length; k++) {
+        const vi = activeIndices[k];
+        const w = activeWeights[k];
+        const b = vi * 3;
         posAttr.setXYZ(
-          i / 3,
-          basePositions[i] + currentOffsets[i],
-          basePositions[i + 1] + currentOffsets[i + 1],
-          basePositions[i + 2] + currentOffsets[i + 2]
+          vi,
+          basePositions[b] + deltaLocal.x * w,
+          basePositions[b + 1] + deltaLocal.y * w,
+          basePositions[b + 2] + deltaLocal.z * w
         );
       }
       ps.record.dirty = true;
       posAttr.needsUpdate = true;
-      mesh.geometry.computeVertexNormals();
     };
 
     const onPointerUp = () => {
@@ -526,39 +555,47 @@ export const Glb3DStageView: React.FC = () => {
       }
       particlesRef.current = alive;
 
-      // Step 3D spring rebound when not pulling
+      // Step 3D spring rebound when not pulling (O(affectedSubset) - ultra fast)
       if (!pullStateRef.current.active) {
         const stiffness = 220;
         const damping = 16;
         for (const rec of deformRecordsRef.current) {
-          if (!rec.dirty) continue;
-          const { basePositions, currentOffsets, velocities, mesh } = rec;
-          const posAttr = mesh.geometry.attributes.position as THREE.BufferAttribute;
-          let maxMotion = 0;
-          for (let i = 0; i < currentOffsets.length; i++) {
-            const off = currentOffsets[i];
-            const vel = velocities[i];
-            if (Math.abs(off) < 1e-4 && Math.abs(vel) < 1e-4) {
-              currentOffsets[i] = 0;
-              velocities[i] = 0;
-              continue;
-            }
-            const acc = -stiffness * off - damping * vel;
-            velocities[i] = vel + acc * dt;
-            currentOffsets[i] = off + velocities[i] * dt;
-            maxMotion = Math.max(maxMotion, Math.abs(currentOffsets[i]));
+          if (!rec.dirty || rec.activeIndices.length === 0) continue;
+          const off = rec.pullOffset;
+          const vel = rec.pullVel;
+          const ax = -stiffness * off.x - damping * vel.x;
+          const ay = -stiffness * off.y - damping * vel.y;
+          const az = -stiffness * off.z - damping * vel.z;
+          vel.x += ax * dt;
+          vel.y += ay * dt;
+          vel.z += az * dt;
+          off.x += vel.x * dt;
+          off.y += vel.y * dt;
+          off.z += vel.z * dt;
+
+          const settled = off.lengthSq() < 1e-7 && vel.lengthSq() < 1e-6;
+          if (settled) {
+            off.set(0, 0, 0);
+            vel.set(0, 0, 0);
           }
-          for (let i = 0; i < basePositions.length; i += 3) {
+
+          const { basePositions, activeIndices, activeWeights, mesh } = rec;
+          const posAttr = mesh.geometry.attributes.position as THREE.BufferAttribute;
+          for (let k = 0; k < activeIndices.length; k++) {
+            const vi = activeIndices[k];
+            const w = activeWeights[k];
+            const b = vi * 3;
             posAttr.setXYZ(
-              i / 3,
-              basePositions[i] + currentOffsets[i],
-              basePositions[i + 1] + currentOffsets[i + 1],
-              basePositions[i + 2] + currentOffsets[i + 2]
+              vi,
+              basePositions[b] + off.x * w,
+              basePositions[b + 1] + off.y * w,
+              basePositions[b + 2] + off.z * w
             );
           }
           posAttr.needsUpdate = true;
-          mesh.geometry.computeVertexNormals();
-          if (maxMotion < 5e-4) {
+          if (settled) {
+            rec.activeIndices = [];
+            rec.activeWeights = [];
             rec.dirty = false;
           }
         }

@@ -39,82 +39,29 @@ interface SplashParticle {
   maxLife: number;
 }
 
-function buildDemoMannequinGroup(): THREE.Group {
-  const group = new THREE.Group();
-  const skinMat = new THREE.MeshPhysicalMaterial({
-    color: 0xf3d4c4,
-    roughness: 0.48,
-    metalness: 0.02,
-    clearcoat: 0.08,
-    clearcoatRoughness: 0.4,
-  });
-  const stockingMat = new THREE.MeshPhysicalMaterial({
-    color: 0x262833,
-    roughness: 0.55,
-    metalness: 0.08,
-    sheen: 0.7,
-    sheenColor: new THREE.Color(0x9ea7c8),
-    clearcoat: 0.15,
-    clearcoatRoughness: 0.35,
-  });
-
-  // High-density legs so 3D vertex pull is silky smooth
-  const legGeo = new THREE.CylinderGeometry(0.115, 0.072, 1.05, 36, 42);
-  const leftLeg = new THREE.Mesh(legGeo.clone(), stockingMat.clone());
-  leftLeg.position.set(-0.15, 0.525, 0);
-  leftLeg.castShadow = true;
-  leftLeg.receiveShadow = true;
-  group.add(leftLeg);
-
-  const rightLeg = new THREE.Mesh(legGeo.clone(), stockingMat.clone());
-  rightLeg.position.set(0.15, 0.525, 0);
-  rightLeg.castShadow = true;
-  rightLeg.receiveShadow = true;
-  group.add(rightLeg);
-
-  // Pelvis / Skirt silhouette
-  const pelvisGeo = new THREE.CylinderGeometry(0.21, 0.27, 0.34, 36, 18);
-  const pelvis = new THREE.Mesh(pelvisGeo, stockingMat.clone());
-  pelvis.position.set(0, 1.15, 0);
-  pelvis.castShadow = true;
-  group.add(pelvis);
-
-  // Upper torso
-  const torsoGeo = new THREE.CylinderGeometry(0.17, 0.19, 0.42, 32, 16);
-  const torso = new THREE.Mesh(torsoGeo, skinMat.clone());
-  torso.position.set(0, 1.5, 0);
-  torso.castShadow = true;
-  group.add(torso);
-
-  // Head
-  const headGeo = new THREE.SphereGeometry(0.135, 32, 24);
-  const head = new THREE.Mesh(headGeo, skinMat.clone());
-  head.position.set(0, 1.84, 0);
-  head.castShadow = true;
-  group.add(head);
-
-  return group;
-}
-
-function buildDemoSilkColumnGroup(): THREE.Group {
-  const group = new THREE.Group();
-  const mat = new THREE.MeshPhysicalMaterial({
-    color: 0x3b354d,
-    roughness: 0.45,
-    metalness: 0.1,
-    sheen: 0.85,
-    sheenColor: new THREE.Color(0xcbd5f5),
-    clearcoat: 0.2,
-    clearcoatRoughness: 0.3,
-  });
-  const geo = new THREE.CylinderGeometry(0.28, 0.24, 1.65, 48, 56);
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.position.set(0, 0.85, 0);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  group.add(mesh);
-  return group;
-}
+const BUILTIN_GLB_MODELS = [
+  {
+    id: 'christmas-cape',
+    name: '墨绿圣诞斗篷',
+    url: './models/christmas-cape.glb',
+    thumb: './presets/christmas-cape/front.jpg',
+    desc: '混元 3D PBR 真 3D 网格',
+  },
+  {
+    id: 'baiyueguang',
+    name: '白月光',
+    url: './models/baiyueguang.glb',
+    thumb: './presets/baiyueguang/front.jpg',
+    desc: '混元 3D PBR 真 3D 网格',
+  },
+  {
+    id: 'anime',
+    name: '银发动漫少女',
+    url: './models/anime.glb',
+    thumb: './presets/anime/front.jpg',
+    desc: '混元 3D PBR 真 3D 网格',
+  },
+];
 
 export const Glb3DStageView: React.FC = () => {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -137,7 +84,7 @@ export const Glb3DStageView: React.FC = () => {
   const autoSpinRef = useRef(false);
   autoSpinRef.current = autoSpin;
 
-  const [modelName, setModelName] = useState('内置 3D 丝袜人偶示例');
+  const [modelName, setModelName] = useState(BUILTIN_GLB_MODELS[0].name);
   const [isLoadingModel, setIsLoadingModel] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
@@ -409,8 +356,8 @@ export const Glb3DStageView: React.FC = () => {
       opacity: 0.85,
     });
 
-    // Load default built-in 3D mannequin
-    mountModelObject(buildDemoMannequinGroup(), '内置 3D 丝袜人偶示例');
+    // Load default built-in GLB character
+    void loadGlbFromUrl(BUILTIN_GLB_MODELS[0].url, BUILTIN_GLB_MODELS[0].name);
 
     // Raycaster for 3D pull & splash
     const raycaster = new THREE.Raycaster();
@@ -610,7 +557,7 @@ export const Glb3DStageView: React.FC = () => {
         container.removeChild(renderer.domElement);
       }
     };
-  }, [applyWetnessToMaterials, mountModelObject, spawnSplashAt]);
+  }, [applyWetnessToMaterials, loadGlbFromUrl, spawnSplashAt]);
 
   return (
     <div
@@ -668,32 +615,29 @@ export const Glb3DStageView: React.FC = () => {
             <span>导入本地 .glb 模型</span>
           </button>
 
-          <div className="text-[10.5px] font-bold text-[#7A746C] pt-1">内置 3D 示例</div>
-          <button
-            type="button"
-            onClick={() => mountModelObject(buildDemoMannequinGroup(), '内置 3D 丝袜人偶示例')}
-            className={`w-full text-left p-2.5 rounded-xl border transition cursor-pointer ${
-              modelName === '内置 3D 丝袜人偶示例'
-                ? 'border-[#1A7F74] bg-[#E5F4F1]/70'
-                : 'border-[#E5E0D6] bg-white hover:border-[#1A7F74]/50'
-            }`}
-          >
-            <div className="text-xs font-bold text-[#1E2B4F]">3D 丝袜人偶示例</div>
-            <div className="text-[10px] text-[#7A746C] mt-0.5">高细分双腿网格，直接体验 3D 拉扯与泼水</div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => mountModelObject(buildDemoSilkColumnGroup(), '丝绸织物曲面示例')}
-            className={`w-full text-left p-2.5 rounded-xl border transition cursor-pointer ${
-              modelName === '丝绸织物曲面示例'
-                ? 'border-[#1A7F74] bg-[#E5F4F1]/70'
-                : 'border-[#E5E0D6] bg-white hover:border-[#1A7F74]/50'
-            }`}
-          >
-            <div className="text-xs font-bold text-[#1E2B4F]">丝绸织物曲面示例</div>
-            <div className="text-[10px] text-[#7A746C] mt-0.5">高密度织物表面，直观测试弹性回弹与高光</div>
-          </button>
+          <div className="text-[10.5px] font-bold text-[#7A746C] pt-1">内置真 3D 角色</div>
+          {BUILTIN_GLB_MODELS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => void loadGlbFromUrl(item.url, item.name)}
+              className={`w-full text-left p-2 rounded-xl border transition cursor-pointer flex items-center gap-2.5 ${
+                modelName === item.name
+                  ? 'border-[#1A7F74] bg-[#E5F4F1]/70'
+                  : 'border-[#E5E0D6] bg-white hover:border-[#1A7F74]/50'
+              }`}
+            >
+              <img
+                src={item.thumb}
+                alt={item.name}
+                className="w-10 h-13 rounded-lg object-cover object-top border border-[#E5E0D6] shrink-0"
+              />
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-[#1E2B4F] truncate">{item.name}</div>
+                <div className="text-[10px] text-[#7A746C] mt-0.5 truncate">{item.desc}</div>
+              </div>
+            </button>
+          ))}
         </div>
       </aside>
 
@@ -837,8 +781,8 @@ export const Glb3DStageView: React.FC = () => {
               <Wand2 className="w-3.5 h-3.5 text-[#1A7F74]" />
               <span>AI 图生真 3D（.glb）</span>
             </div>
-            <div className="grid grid-cols-2 gap-1.5">
-              {(['meshy', 'tripo'] as const).map((p) => (
+            <div className="grid grid-cols-3 gap-1">
+              {(['tencent', 'meshy', 'tripo'] as const).map((p) => (
                 <button
                   key={p}
                   type="button"
@@ -847,13 +791,13 @@ export const Glb3DStageView: React.FC = () => {
                     setImg23dCfg(next);
                     saveImageTo3DConfig(next);
                   }}
-                  className={`h-8 rounded-lg text-xs font-bold border cursor-pointer transition ${
+                  className={`h-8 rounded-lg text-[11px] font-bold border cursor-pointer transition ${
                     img23dCfg.provider === p
                       ? 'border-[#1A7F74] bg-[#E5F4F1] text-[#1A7F74]'
                       : 'border-[#E5E0D6] bg-[#FAF8F4] text-[#5D5851]'
                   }`}
                 >
-                  {p === 'meshy' ? 'Meshy API' : 'Tripo3D API'}
+                  {p === 'tencent' ? '混元 3D' : p === 'meshy' ? 'Meshy' : 'Tripo3D'}
                 </button>
               ))}
             </div>

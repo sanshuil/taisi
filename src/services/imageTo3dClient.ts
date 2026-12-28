@@ -1,4 +1,4 @@
-export type ImageTo3DProvider = 'meshy' | 'tripo';
+export type ImageTo3DProvider = 'tencent' | 'meshy' | 'tripo';
 
 export interface ImageTo3DConfig {
   provider: ImageTo3DProvider;
@@ -14,7 +14,12 @@ export function loadImageTo3DConfig(): ImageTo3DConfig {
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
-        provider: parsed.provider === 'tripo' ? 'tripo' : 'meshy',
+        provider:
+          parsed.provider === 'tripo'
+            ? 'tripo'
+            : parsed.provider === 'meshy'
+            ? 'meshy'
+            : 'tencent',
         apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey : '',
         corsProxy: typeof parsed.corsProxy === 'string' ? parsed.corsProxy : '',
       };
@@ -22,7 +27,7 @@ export function loadImageTo3DConfig(): ImageTo3DConfig {
   } catch {
     // ignore
   }
-  return { provider: 'meshy', apiKey: '', corsProxy: '' };
+  return { provider: 'tencent', apiKey: '', corsProxy: '' };
 }
 
 export function saveImageTo3DConfig(cfg: ImageTo3DConfig): void {
@@ -57,6 +62,81 @@ export async function generateGlbFromImage(
 ): Promise<string> {
   const key = config.apiKey.trim();
   if (!key) throw new Error('请先填写 Image-to-3D API Key');
+
+  if (config.provider === 'tencent') {
+    onProgress?.('正在上传图片至腾讯云混元 3D...', 8);
+    const dataUrl = await fileToDataUrl(imageFile);
+    const b64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
+    const submitUrl = applyProxy('https://tokenhub.tencentmaas.com/v1/api/3d/submit', config.corsProxy);
+    const createRes = await fetch(submitUrl, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${key}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'hy-3d-3.6-flash',
+        image_base64: b64,
+        result_format: 'GLB',
+        enable_pbr: true,
+      }),
+      signal,
+    });
+    if (!createRes.ok) {
+      const txt = await createRes.text().catch(() => '');
+      throw new Error(`混元 3D 提交失败 (${createRes.status}): ${txt.slice(0, 140)}`);
+    }
+    const created = await createRes.json();
+    const jobId = created.id;
+    if (!jobId) throw new Error('混元 3D 未返回任务 ID');
+
+    const queryUrl = applyProxy('https://tokenhub.tencentmaas.com/v1/api/3d/query', config.corsProxy);
+    const findGlb = (obj: any): string | null => {
+      if (!obj) return null;
+      if (typeof obj === 'string' && obj.toLowerCase().includes('.glb') && obj.startsWith('http')) return obj;
+      if (Array.isArray(obj)) {
+        for (const item of obj) {
+          const u = findGlb(item);
+          if (u) return u;
+        }
+      } else if (typeof obj === 'object') {
+        if (String(obj.type || '').toUpperCase() === 'GLB' && typeof obj.url === 'string') return obj.url;
+        for (const v of Object.values(obj)) {
+          const u = findGlb(v);
+          if (u) return u;
+        }
+      }
+      return null;
+    };
+
+    for (let i = 0; i < 120; i++) {
+      if (signal?.aborted) throw new Error('已取消');
+      await new Promise((r) => setTimeout(r, 3500));
+      const res = await fetch(queryUrl, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${key}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ model: 'hy-3d-3.6-flash', id: jobId }),
+        signal,
+      });
+      if (!res.ok) continue;
+      const data = await res.json();
+      const st = String(data.status || '').toLowerCase();
+      const pct = Math.min(95, 15 + i * 3);
+      onProgress?.(`混元 3D 生成中 (${st || 'running'})...`, pct);
+      if (st === 'done' || st === 'succeeded' || st === 'success' || st === 'completed') {
+        const glb = findGlb(data);
+        if (glb) return applyProxy(glb, config.corsProxy);
+        throw new Error('混元 3D 任务完成但未返回 GLB 链接');
+      }
+      if (st === 'fail' || st === 'failed' || st === 'error') {
+        throw new Error(data.error?.message || '混元 3D 生成失败');
+      }
+    }
+    throw new Error('混元 3D 生成超时');
+  }
 
   if (config.provider === 'meshy') {
     onProgress?.('正在上传图片至 Meshy...', 8);

@@ -414,23 +414,31 @@ export const Glb3DStageView: React.FC = () => {
       if (!raycaster.ray.intersectPlane(ps.dragPlane, currentWorld)) return;
 
       const deltaWorld = currentWorld.sub(ps.startWorld);
-      if (deltaWorld.length() > 0.32) deltaWorld.setLength(0.32);
+      if (deltaWorld.length() > 0.18) deltaWorld.setLength(0.18);
 
-      // Convert world delta to mesh local delta
-      const invMat = new THREE.Matrix3().getNormalMatrix(ps.record.mesh.matrixWorld).invert();
-      const deltaLocal = deltaWorld.clone().applyMatrix3(invMat);
+      // Accurately transform world displacement into mesh local space
+      const targetWorld = ps.startWorld.clone().add(deltaWorld);
+      const startLocal = ps.record.mesh.worldToLocal(ps.startWorld.clone());
+      const targetLocal = ps.record.mesh.worldToLocal(targetWorld);
+      const deltaLocal = targetLocal.sub(startLocal);
+
+      // Compute local-space influence radius proportional to mesh world scale
+      const worldScale = new THREE.Vector3();
+      ps.record.mesh.getWorldScale(worldScale);
+      const avgScale = Math.max(1e-4, (Math.abs(worldScale.x) + Math.abs(worldScale.y) + Math.abs(worldScale.z)) / 3);
+      const radius = 0.15 / avgScale;
+      const r2 = 2 * radius * radius;
+      const maxDist2 = radius * radius * 6;
 
       const { basePositions, currentOffsets, mesh } = ps.record;
       const posAttr = mesh.geometry.attributes.position as THREE.BufferAttribute;
-      const radius = 0.24;
-      const r2 = 2 * radius * radius;
 
       for (let i = 0; i < basePositions.length; i += 3) {
         const dx = basePositions[i] - ps.hitLocal.x;
         const dy = basePositions[i + 1] - ps.hitLocal.y;
         const dz = basePositions[i + 2] - ps.hitLocal.z;
         const dist2 = dx * dx + dy * dy + dz * dz;
-        if (dist2 > radius * radius * 5) continue;
+        if (dist2 > maxDist2) continue;
         const w = Math.exp(-dist2 / r2);
         currentOffsets[i] = deltaLocal.x * w;
         currentOffsets[i + 1] = deltaLocal.y * w;

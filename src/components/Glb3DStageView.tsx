@@ -24,6 +24,13 @@ import {
 } from '../services/imageTo3dClient';
 
 type StageTool = 'orbit' | 'pull' | 'splash';
+type PullZone = 'all' | 'legs' | 'skirt';
+
+const PULL_ZONE_BOUNDS: Record<PullZone, { label: string; minY: number; maxY: number }> = {
+  all: { label: '全身自由', minY: -1.0, maxY: 5.0 },
+  legs: { label: '腿部 / 丝袜', minY: 0.0, maxY: 0.85 },
+  skirt: { label: '裙摆 / 服装', minY: 0.58, maxY: 1.15 },
+};
 
 interface SplashParticle {
   mesh: THREE.Mesh;
@@ -93,6 +100,15 @@ export const Glb3DStageView: React.FC = () => {
   const autoSpinRef = useRef(false);
   autoSpinRef.current = autoSpin;
 
+  const [pullZone, setPullZone] = useState<PullZone>('all');
+  const pullZoneRef = useRef<PullZone>('all');
+  pullZoneRef.current = pullZone;
+
+  const [pullRadius, setPullRadius] = useState(0.14);
+  const [holdPull, setHoldPull] = useState(false);
+  const holdPullRef = useRef(false);
+  holdPullRef.current = holdPull;
+
   const [modelName, setModelName] = useState(BUILTIN_GLB_MODELS[0].name);
   const [isLoadingModel, setIsLoadingModel] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
@@ -118,7 +134,9 @@ export const Glb3DStageView: React.FC = () => {
   const pullUniformsRef = useRef({
     uPullOrigin: { value: new THREE.Vector3(0, 0, 0) },
     uPullOffset: { value: new THREE.Vector3(0, 0, 0) },
-    uPullRadius: { value: 0.16 },
+    uPullRadius: { value: 0.14 },
+    uPullMinY: { value: -1.0 },
+    uPullMaxY: { value: 5.0 },
   });
 
   const pullAnimRef = useRef({
@@ -222,8 +240,10 @@ export const Glb3DStageView: React.FC = () => {
             shader.uniforms.uPullOrigin = uniforms.uPullOrigin;
             shader.uniforms.uPullOffset = uniforms.uPullOffset;
             shader.uniforms.uPullRadius = uniforms.uPullRadius;
+            shader.uniforms.uPullMinY = uniforms.uPullMinY;
+            shader.uniforms.uPullMaxY = uniforms.uPullMaxY;
             shader.vertexShader =
-              `uniform vec3 uPullOrigin;\nuniform vec3 uPullOffset;\nuniform float uPullRadius;\n` +
+              `uniform vec3 uPullOrigin;\nuniform vec3 uPullOffset;\nuniform float uPullRadius;\nuniform float uPullMinY;\nuniform float uPullMaxY;\n` +
               shader.vertexShader;
             shader.vertexShader = shader.vertexShader.replace(
               '#include <project_vertex>',
@@ -237,14 +257,16 @@ export const Glb3DStageView: React.FC = () => {
               #endif
               vec4 pullWorldPos = modelMatrix * mvPosition;
               float pullDist = distance(pullWorldPos.xyz, uPullOrigin);
-              float pullWeight = exp(-(pullDist * pullDist) / max(0.0004, 2.0 * uPullRadius * uPullRadius));
+              float zoneMask = smoothstep(uPullMinY - 0.06, uPullMinY + 0.04, pullWorldPos.y)
+                             * (1.0 - smoothstep(uPullMaxY - 0.04, uPullMaxY + 0.06, pullWorldPos.y));
+              float pullWeight = zoneMask * exp(-(pullDist * pullDist) / max(0.0004, 2.0 * uPullRadius * uPullRadius));
               pullWorldPos.xyz += uPullOffset * pullWeight;
               mvPosition = viewMatrix * pullWorldPos;
               gl_Position = projectionMatrix * mvPosition;
               `
             );
           };
-          mat.customProgramCacheKey = () => 'taisi-gpu-pull-v1';
+          mat.customProgramCacheKey = () => 'taisi-gpu-pull-v2';
           mat.needsUpdate = true;
         }
       });
@@ -446,6 +468,11 @@ export const Glb3DStageView: React.FC = () => {
       }
 
       if (toolRef.current === 'pull') {
+        const bounds = PULL_ZONE_BOUNDS[pullZoneRef.current];
+        if (hit.point.y < bounds.minY || hit.point.y > bounds.maxY) {
+          showNotice(`当前锁定部位：${bounds.label}`);
+          return;
+        }
         const camDir = new THREE.Vector3();
         camera.getWorldDirection(camDir);
         pullAnimRef.current.active = true;
@@ -519,8 +546,8 @@ export const Glb3DStageView: React.FC = () => {
       }
       particlesRef.current = alive;
 
-      // GPU uniform spring rebound (zero CPU mesh iteration, constant O(1) cost!)
-      if (!pullAnimRef.current.active) {
+      // GPU uniform spring rebound (skipped when holdPull is active)
+      if (!pullAnimRef.current.active && !holdPullRef.current) {
         const off = pullUniformsRef.current.uPullOffset.value;
         const vel = pullAnimRef.current.vel;
         if (off.lengthSq() > 1e-7 || vel.lengthSq() > 1e-6) {
@@ -754,6 +781,89 @@ export const Glb3DStageView: React.FC = () => {
       {/* Right Rail: Water Gloss Controls & Image-to-3D BYOK */}
       <aside className="hidden lg:flex w-72 xl:w-[300px] shrink-0 border-l border-[#E5E0D6] bg-[#FAF8F4] flex-col min-h-0">
         <div className="flex-1 overflow-y-auto studio-scroll p-3.5 space-y-4">
+          {/* Pull Zone, Radius & Hold Controls */}
+          <div className="rounded-2xl border border-[#E5E0D6] bg-white p-3.5 shadow-xs space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-[#1E2B4F]">3D 拉扯部位与手感</span>
+              <button
+                type="button"
+                onClick={() => {
+                  pullUniformsRef.current.uPullOffset.value.set(0, 0, 0);
+                  pullAnimRef.current.vel.set(0, 0, 0);
+                }}
+                className="text-[10.5px] font-semibold text-[#1A7F74] hover:underline cursor-pointer"
+              >
+                复位形变
+              </button>
+            </div>
+
+            <div className="grid grid-cols-3 gap-1">
+              {(['all', 'legs', 'skirt'] as PullZone[]).map((z) => (
+                <button
+                  key={z}
+                  type="button"
+                  onClick={() => {
+                    setPullZone(z);
+                    pullUniformsRef.current.uPullMinY.value = PULL_ZONE_BOUNDS[z].minY;
+                    pullUniformsRef.current.uPullMaxY.value = PULL_ZONE_BOUNDS[z].maxY;
+                  }}
+                  className={`h-8 rounded-lg text-[10.5px] font-bold border cursor-pointer transition ${
+                    pullZone === z
+                      ? 'border-[#1A7F74] bg-[#E5F4F1] text-[#1A7F74]'
+                      : 'border-[#E5E0D6] bg-[#FAF8F4] text-[#5D5851]'
+                  }`}
+                >
+                  {PULL_ZONE_BOUNDS[z].label}
+                </button>
+              ))}
+            </div>
+
+            <div className="space-y-1">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="font-semibold text-[#5D5851]">拉扯范围半径</span>
+                <span className="font-mono-num font-bold text-[#1A7F74]">{Math.round(pullRadius * 100)}cm</span>
+              </div>
+              <input
+                type="range"
+                className="studio-slider"
+                min={0.06}
+                max={0.26}
+                step={0.01}
+                value={pullRadius}
+                onChange={(e) => {
+                  const r = parseFloat(e.target.value) || 0.14;
+                  setPullRadius(r);
+                  pullUniformsRef.current.uPullRadius.value = r;
+                }}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={() => setHoldPull(false)}
+                className={`h-8 rounded-lg text-[11px] font-bold border cursor-pointer transition ${
+                  !holdPull
+                    ? 'border-[#1A7F74] bg-[#E5F4F1] text-[#1A7F74]'
+                    : 'border-[#E5E0D6] bg-[#FAF8F4] text-[#5D5851]'
+                }`}
+              >
+                松手弹性回弹
+              </button>
+              <button
+                type="button"
+                onClick={() => setHoldPull(true)}
+                className={`h-8 rounded-lg text-[11px] font-bold border cursor-pointer transition ${
+                  holdPull
+                    ? 'border-[#1A7F74] bg-[#E5F4F1] text-[#1A7F74]'
+                    : 'border-[#E5E0D6] bg-[#FAF8F4] text-[#5D5851]'
+                }`}
+              >
+                保持拉扯定格
+              </button>
+            </div>
+          </div>
+
           {/* Wetness & Gloss Control */}
           <div className="rounded-2xl border border-[#E5E0D6] bg-white p-3.5 shadow-xs space-y-2.5">
             <div className="flex items-center justify-between">

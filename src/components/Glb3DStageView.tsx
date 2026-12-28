@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {
   Box,
   CloudRain,
@@ -289,57 +290,72 @@ export const Glb3DStageView: React.FC = () => {
     camera.position.set(0, 1.15, 2.75);
     cameraRef.current = camera;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.15;
     container.appendChild(renderer.domElement);
+
+    // High-quality studio IBL environment for realistic PBR skin, silk, and wet reflections
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = envTex;
+    scene.background = null; // Let CSS radial studio backdrop shine through
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
     controls.target.set(0, 0.9, 0);
-    controls.minDistance = 0.9;
-    controls.maxDistance = 6.5;
+    controls.minDistance = 0.85;
+    controls.maxDistance = 6.0;
     controls.update();
     controlsRef.current = controls;
 
-    // Studio three-point lighting
-    const hemi = new THREE.HemisphereLight(0xffffff, 0xe2ddd2, 1.05);
+    // Refined studio three-point lighting
+    const hemi = new THREE.HemisphereLight(0xfffdf9, 0xd8d0e0, 0.85);
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xfffaf2, 1.65);
-    keyLight.position.set(2.4, 4.2, 3.0);
+    const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.45);
+    keyLight.position.set(2.2, 4.0, 3.2);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(1024, 1024);
-    keyLight.shadow.bias = -0.0005;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.bias = -0.0004;
+    keyLight.shadow.radius = 4;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xa5f3fc, 0.9);
-    rimLight.position.set(-2.5, 2.8, -2.6);
+    const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.65);
+    fillLight.position.set(-2.6, 2.2, 2.0);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xfef3c7, 0.95);
+    rimLight.position.set(-1.5, 3.0, -3.2);
     scene.add(rimLight);
 
-    // Pedestal
-    const pedestalGeo = new THREE.CylinderGeometry(0.68, 0.74, 0.08, 64);
+    // Sleek frosted acrylic pedestal + soft shadow disc
+    const pedestalGeo = new THREE.CylinderGeometry(0.62, 0.68, 0.055, 64);
     const pedestalMat = new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
-      roughness: 0.25,
-      metalness: 0.05,
-      clearcoat: 0.4,
+      roughness: 0.18,
+      metalness: 0.04,
+      transmission: 0.25,
+      thickness: 0.2,
+      clearcoat: 0.8,
+      clearcoatRoughness: 0.12,
     });
     const pedestal = new THREE.Mesh(pedestalGeo, pedestalMat);
-    pedestal.position.y = -0.04;
+    pedestal.position.y = -0.028;
     pedestal.receiveShadow = true;
     scene.add(pedestal);
 
-    const ringGeo = new THREE.TorusGeometry(0.69, 0.008, 12, 64);
-    const ringMat = new THREE.MeshStandardMaterial({ color: 0x1a7f74, roughness: 0.3, metalness: 0.4 });
+    const ringGeo = new THREE.TorusGeometry(0.625, 0.005, 16, 80);
+    const ringMat = new THREE.MeshStandardMaterial({ color: 0x1a7f74, roughness: 0.25, metalness: 0.6 });
     const ring = new THREE.Mesh(ringGeo, ringMat);
     ring.rotation.x = Math.PI / 2;
-    ring.position.y = 0.002;
+    ring.position.y = 0.001;
     scene.add(ring);
 
     const modelRoot = new THREE.Group();
@@ -560,6 +576,8 @@ export const Glb3DStageView: React.FC = () => {
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
       controls.dispose();
+      envTex.dispose();
+      pmrem.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
@@ -650,7 +668,7 @@ export const Glb3DStageView: React.FC = () => {
       </aside>
 
       {/* Center Three.js Viewport */}
-      <main className="flex-1 min-w-0 min-h-0 relative flex flex-col">
+      <main className="flex-1 min-w-0 min-h-0 relative flex flex-col bg-[radial-gradient(circle_at_50%_38%,#ffffff_0%,#f5f1ea_55%,#e8e1d5_100%)]">
         <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
 
         {/* Top Badge */}

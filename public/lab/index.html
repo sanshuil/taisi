@@ -253,6 +253,78 @@
 <script type="module" src="app-FEDEQBFF.js?v=stool1"></script>
 <script>
 (function () {
+  if (!new URLSearchParams(location.search).has('embed')) return;
+  try { localStorage.setItem('yusi.guide', '1'); localStorage.setItem('yusi.guided', '1'); } catch (e) {}
+  var style = document.createElement('style');
+  style.textContent =
+    '.brand,.corner,.dock,.stage-tools,.side,.zoombar,#hint,#about,#photo,#savedNotice,.guide,.guide-mask,.guide-card{opacity:0!important;pointer-events:none!important;visibility:hidden!important;}' +
+    'html,body,#view{width:100%!important;height:100%!important;margin:0!important;padding:0!important;overflow:hidden!important;}';
+  document.head.appendChild(style);
+
+  function postState() {
+    var tearBtn = document.getElementById('tearSwitch');
+    var rainBtn = document.getElementById('rainBtn');
+    var slowBtn = document.getElementById('slowBtn');
+    var handBtns = Array.from(document.querySelectorAll('#hand .hand-row button'));
+    var activeHand = handBtns.findIndex(function (b) { return b.getAttribute('aria-checked') === 'true' || b.classList.contains('active'); });
+    window.parent.postMessage({
+      type: 'taisi:state',
+      ready: document.body.classList.contains('ready'),
+      handIndex: activeHand >= 0 ? activeHand : 0,
+      tearEnabled: tearBtn ? tearBtn.getAttribute('aria-pressed') === 'true' : false,
+      tearDisabled: tearBtn ? tearBtn.disabled : true,
+      rain: rainBtn ? rainBtn.getAttribute('aria-pressed') === 'true' : false,
+      slow: slowBtn ? slowBtn.getAttribute('aria-pressed') === 'true' : false,
+    }, '*');
+  }
+
+  var observer = new MutationObserver(function () {
+    if (document.body.classList.contains('ready')) {
+      document.body.classList.remove('guide-open', 'guide-stage');
+      postState();
+    }
+  });
+  observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+  window.addEventListener('message', function (ev) {
+    var msg = ev.data;
+    if (!msg || typeof msg !== 'object' || typeof msg.type !== 'string' || !msg.type.startsWith('taisi:')) return;
+    if (msg.type === 'taisi:hand') {
+      var btns = document.querySelectorAll('#hand .hand-row button');
+      if (btns[msg.index]) btns[msg.index].click();
+    } else if (msg.type === 'taisi:tear') {
+      var t = document.getElementById('tearSwitch');
+      if (t && !t.disabled) t.click();
+    } else if (msg.type === 'taisi:mode') {
+      var m = document.getElementById(msg.mode === 'view' ? 'modeView' : 'modeWater');
+      if (m) m.click();
+    } else if (msg.type === 'taisi:action') {
+      var a = document.getElementById(msg.id);
+      if (a) a.click();
+    } else if (msg.type === 'taisi:view') {
+      var v = document.querySelector('#views button[data-view="' + msg.view + '"]');
+      if (v) v.click();
+    } else if (msg.type === 'taisi:scene') {
+      var sc = document.querySelectorAll('#scenes button');
+      if (sc[msg.index]) sc[msg.index].click();
+    } else if (msg.type === 'taisi:clickText') {
+      var root = document.getElementById(msg.container || 'materials');
+      if (root) {
+        var all = root.querySelectorAll('button');
+        for (var i = 0; i < all.length; i++) {
+          if ((all[i].textContent || '').trim().indexOf(msg.text) !== -1) {
+            all[i].click();
+            break;
+          }
+        }
+      }
+    }
+    setTimeout(postState, 40);
+  });
+})();
+</script>
+<script>
+(function () {
   try {
     var k = 'yusi.vid', vid = localStorage.getItem(k);
     if (!vid) {

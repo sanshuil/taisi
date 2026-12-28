@@ -25,17 +25,6 @@ import {
 
 type StageTool = 'orbit' | 'pull' | 'splash';
 
-interface MeshDeformRecord {
-  mesh: THREE.Mesh;
-  basePositions: Float32Array;
-  activeIndices: number[];
-  activeWeights: number[];
-  /** Current 3D local-space pull displacement applied to activeIndices */
-  pullOffset: THREE.Vector3;
-  pullVel: THREE.Vector3;
-  dirty: boolean;
-}
-
 interface SplashParticle {
   mesh: THREE.Mesh;
   vel: THREE.Vector3;
@@ -66,6 +55,22 @@ const BUILTIN_GLB_MODELS = [
     desc: '混元 3D PBR 真 3D 网格',
   },
 ];
+
+function createSoftShadowTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d')!;
+  const g = ctx.createRadialGradient(128, 128, 10, 128, 128, 120);
+  g.addColorStop(0, 'rgba(30, 43, 79, 0.32)');
+  g.addColorStop(0.5, 'rgba(30, 43, 79, 0.12)');
+  g.addColorStop(1, 'rgba(30, 43, 79, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 256, 256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.needsUpdate = true;
+  return tex;
+}
 
 export const Glb3DStageView: React.FC = () => {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -103,26 +108,32 @@ export const Glb3DStageView: React.FC = () => {
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
   const modelRootRef = useRef<THREE.Group | null>(null);
-  const deformRecordsRef = useRef<MeshDeformRecord[]>([]);
+  const meshesRef = useRef<THREE.Mesh[]>([]);
   const origRoughnessMapRef = useRef<Map<THREE.Material, number>>(new Map());
   const particlesRef = useRef<SplashParticle[]>([]);
   const dropletGeoRef = useRef<THREE.SphereGeometry | null>(null);
   const dropletMatRef = useRef<THREE.MeshPhysicalMaterial | null>(null);
 
-  // Active 3D pull state
-  const pullStateRef = useRef<{
-    active: boolean;
-    record: MeshDeformRecord | null;
-    hitLocal: THREE.Vector3;
-    dragPlane: THREE.Plane;
-    startWorld: THREE.Vector3;
-  }>({
+  // Shared GPU shader uniforms for zero-lag 60fps 3D elastic pull (world space)
+  const pullUniformsRef = useRef({
+    uPullOrigin: { value: new THREE.Vector3(0, 0, 0) },
+    uPullOffset: { value: new THREE.Vector3(0, 0, 0) },
+    uPullRadius: { value: 0.16 },
+  });
+
+  const pullAnimRef = useRef({
     active: false,
-    record: null,
-    hitLocal: new THREE.Vector3(),
     dragPlane: new THREE.Plane(),
     startWorld: new THREE.Vector3(),
+    vel: new THREE.Vector3(),
   });
+
+  // Sync OrbitControls enabled state immediately when tool changes (prevents event fighting)
+  useEffect(() => {
+    if (controlsRef.current) {
+      controlsRef.current.enabled = tool === 'orbit';
+    }
+  }, [tool]);
 
   const showNotice = useCallback((msg: string) => {
     setStatusMsg(msg);
@@ -140,18 +151,16 @@ export const Glb3DStageView: React.FC = () => {
       for (const m of mats) {
         if (!m) continue;
         if (!origRoughnessMapRef.current.has(m)) {
-          const baseR = 'roughness' in m && typeof (m as any).roughness === 'number' ? (m as any).roughness : 0.6;
+          const baseR = 'roughness' in m && typeof (m as any).roughness === 'number' ? (m as any).roughness : 0.65;
           origRoughnessMapRef.current.set(m, baseR);
         }
-        const baseR = origRoughnessMapRef.current.get(m) ?? 0.6;
+        const baseR = origRoughnessMapRef.current.get(m) ?? 0.65;
         if ('roughness' in m) {
-          (m as THREE.MeshStandardMaterial).roughness = Math.max(0.06, baseR * (1 - w * 0.82));
+          (m as THREE.MeshStandardMaterial).roughness = Math.max(0.08, baseR * (1 - w * 0.8));
         }
-        if ('clearcoat' in m) {
-          (m as THREE.MeshPhysicalMaterial).clearcoat = Math.min(1, 0.12 + w * 0.88);
-          (m as THREE.MeshPhysicalMaterial).clearcoatRoughness = Math.max(0.04, 0.38 * (1 - w * 0.85));
+        if ('envMapIntensity' in m) {
+          (m as THREE.MeshStandardMaterial).envMapIntensity = 0.85 + w * 1.1;
         }
-        m.needsUpdate = true;
       }
     });
   }, []);
@@ -162,12 +171,12 @@ export const Glb3DStageView: React.FC = () => {
     for (let i = 0; i < count; i++) {
       const m = new THREE.Mesh(dropletGeoRef.current, dropletMatRef.current);
       m.position.copy(worldPoint);
-      const speed = 0.6 + Math.random() * 1.4;
+      const speed = 0.55 + Math.random() * 1.25;
       const theta = Math.random() * Math.PI * 2;
-      const up = 0.4 + Math.random() * 1.1;
+      const up = 0.35 + Math.random() * 0.95;
       const vel = new THREE.Vector3(Math.cos(theta) * speed, up, Math.sin(theta) * speed);
       scene.add(m);
-      particlesRef.current.push({ mesh: m, vel, life: 0, maxLife: 0.65 + Math.random() * 0.45 });
+      particlesRef.current.push({ mesh: m, vel, life: 0, maxLife: 0.6 + Math.random() * 0.4 });
     }
   }, []);
 
@@ -176,20 +185,21 @@ export const Glb3DStageView: React.FC = () => {
       const root = modelRootRef.current;
       if (!root) return;
 
-      // Clear previous model
       while (root.children.length > 0) {
         root.remove(root.children[0]);
       }
-      deformRecordsRef.current = [];
+      meshesRef.current = [];
       origRoughnessMapRef.current.clear();
+      pullUniformsRef.current.uPullOffset.value.set(0, 0, 0);
+      pullAnimRef.current.vel.set(0, 0, 0);
+      pullAnimRef.current.active = false;
 
       // Normalize scale & center onto pedestal (y = 0)
       const box = new THREE.Box3().setFromObject(object);
       const size = new THREE.Vector3();
       box.getSize(size);
       const maxDim = Math.max(size.x, size.y, size.z, 0.001);
-      const targetHeight = 1.75;
-      const scale = targetHeight / maxDim;
+      const scale = 1.72 / maxDim;
       object.scale.multiplyScalar(scale);
 
       const box2 = new THREE.Box3().setFromObject(object);
@@ -199,25 +209,43 @@ export const Glb3DStageView: React.FC = () => {
       object.position.z -= center.z;
       object.position.y -= box2.min.y;
 
-      // Prepare vertex buffers for 3D elastic pull
+      const uniforms = pullUniformsRef.current;
+
+      // Inject GPU vertex shader deformation into all mesh materials
       object.traverse((child) => {
         if (!(child instanceof THREE.Mesh)) return;
-        child.castShadow = true;
-        child.receiveShadow = true;
-        const geom = child.geometry;
-        if (geom && geom.attributes.position) {
-          const pos = geom.attributes.position;
-          const base = new Float32Array(pos.array.length);
-          base.set(pos.array as Float32Array);
-          deformRecordsRef.current.push({
-            mesh: child,
-            basePositions: base,
-            activeIndices: [],
-            activeWeights: [],
-            pullOffset: new THREE.Vector3(),
-            pullVel: new THREE.Vector3(),
-            dirty: false,
-          });
+        meshesRef.current.push(child);
+        const mats = Array.isArray(child.material) ? child.material : [child.material];
+        for (const mat of mats) {
+          if (!mat) continue;
+          mat.onBeforeCompile = (shader: THREE.WebGLProgramParametersWithUniforms) => {
+            shader.uniforms.uPullOrigin = uniforms.uPullOrigin;
+            shader.uniforms.uPullOffset = uniforms.uPullOffset;
+            shader.uniforms.uPullRadius = uniforms.uPullRadius;
+            shader.vertexShader =
+              `uniform vec3 uPullOrigin;\nuniform vec3 uPullOffset;\nuniform float uPullRadius;\n` +
+              shader.vertexShader;
+            shader.vertexShader = shader.vertexShader.replace(
+              '#include <project_vertex>',
+              `
+              vec4 mvPosition = vec4( transformed, 1.0 );
+              #ifdef USE_BATCHING
+                mvPosition = batchingMatrix * mvPosition;
+              #endif
+              #ifdef USE_INSTANCING
+                mvPosition = instanceMatrix * mvPosition;
+              #endif
+              vec4 pullWorldPos = modelMatrix * mvPosition;
+              float pullDist = distance(pullWorldPos.xyz, uPullOrigin);
+              float pullWeight = exp(-(pullDist * pullDist) / max(0.0004, 2.0 * uPullRadius * uPullRadius));
+              pullWorldPos.xyz += uPullOffset * pullWeight;
+              mvPosition = viewMatrix * pullWorldPos;
+              gl_Position = projectionMatrix * mvPosition;
+              `
+            );
+          };
+          mat.customProgramCacheKey = () => 'taisi-gpu-pull-v1';
+          mat.needsUpdate = true;
         }
       });
 
@@ -225,8 +253,8 @@ export const Glb3DStageView: React.FC = () => {
       setModelName(label);
       applyWetnessToMaterials(wetnessRef.current);
       if (controlsRef.current && cameraRef.current) {
-        controlsRef.current.target.set(0, 0.9, 0);
-        cameraRef.current.position.set(0, 1.15, 2.75);
+        controlsRef.current.target.set(0, 0.82, 0);
+        cameraRef.current.position.set(0, 1.02, 2.95);
         controlsRef.current.update();
       }
     },
@@ -240,7 +268,6 @@ export const Glb3DStageView: React.FC = () => {
         const loader = new GLTFLoader();
         const gltf = await loader.loadAsync(url);
         mountModelObject(gltf.scene, label);
-        showNotice(`已加载 3D 模型：${label}`);
       } catch (err: any) {
         showNotice(`加载 GLB 失败：${err?.message || '格式不支持或跨域受限'}`);
       } finally {
@@ -288,77 +315,88 @@ export const Glb3DStageView: React.FC = () => {
     if (!container) return;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xf3f0e8);
     sceneRef.current = scene;
 
-    const camera = new THREE.PerspectiveCamera(38, container.clientWidth / Math.max(1, container.clientHeight), 0.05, 50);
-    camera.position.set(0, 1.15, 2.75);
+    const camera = new THREE.PerspectiveCamera(
+      36,
+      container.clientWidth / Math.max(1, container.clientHeight),
+      0.05,
+      50
+    );
+    camera.position.set(0, 1.02, 2.95);
     cameraRef.current = camera;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance',
+    });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.08;
     container.appendChild(renderer.domElement);
 
-    // High-quality studio IBL environment for realistic PBR skin, silk, and wet reflections
+    // Studio IBL for natural PBR skin, cloth, and wet clearcoat reflections
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = envTex;
-    scene.background = null; // Let CSS radial studio backdrop shine through
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
-    controls.target.set(0, 0.9, 0);
+    controls.target.set(0, 0.82, 0);
     controls.minDistance = 0.85;
-    controls.maxDistance = 6.0;
+    controls.maxDistance = 5.5;
+    controls.enabled = toolRef.current === 'orbit';
     controls.update();
     controlsRef.current = controls;
 
-    // Refined studio three-point lighting
-    const hemi = new THREE.HemisphereLight(0xfffdf9, 0xd8d0e0, 0.85);
+    // Clean studio lighting (no harsh self-shadow acne)
+    const hemi = new THREE.HemisphereLight(0xfffdf9, 0xd8d2e0, 0.9);
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.45);
-    keyLight.position.set(2.2, 4.0, 3.2);
-    keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(2048, 2048);
-    keyLight.shadow.bias = -0.0004;
-    keyLight.shadow.radius = 4;
+    const keyLight = new THREE.DirectionalLight(0xfff8f0, 1.25);
+    keyLight.position.set(2.2, 3.8, 3.2);
     scene.add(keyLight);
 
     const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.65);
     fillLight.position.set(-2.6, 2.2, 2.0);
     scene.add(fillLight);
 
-    const rimLight = new THREE.DirectionalLight(0xfef3c7, 0.95);
-    rimLight.position.set(-1.5, 3.0, -3.2);
+    const rimLight = new THREE.DirectionalLight(0xfef3c7, 0.85);
+    rimLight.position.set(-1.4, 2.8, -3.2);
     scene.add(rimLight);
 
-    // Sleek frosted acrylic pedestal + soft shadow disc
-    const pedestalGeo = new THREE.CylinderGeometry(0.62, 0.68, 0.055, 64);
-    const pedestalMat = new THREE.MeshPhysicalMaterial({
-      color: 0xffffff,
-      roughness: 0.18,
-      metalness: 0.04,
-      transmission: 0.25,
-      thickness: 0.2,
-      clearcoat: 0.8,
-      clearcoatRoughness: 0.12,
-    });
-    const pedestal = new THREE.Mesh(pedestalGeo, pedestalMat);
-    pedestal.position.y = -0.028;
-    pedestal.receiveShadow = true;
+    // Soft contact shadow disc on pedestal
+    const shadowTex = createSoftShadowTexture();
+    const shadowDisc = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.95, 0.95),
+      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })
+    );
+    shadowDisc.rotation.x = -Math.PI / 2;
+    shadowDisc.position.y = 0.002;
+    scene.add(shadowDisc);
+
+    // Sleek frosted acrylic pedestal
+    const pedestal = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.58, 0.64, 0.05, 64),
+      new THREE.MeshPhysicalMaterial({
+        color: 0xffffff,
+        roughness: 0.2,
+        metalness: 0.04,
+        clearcoat: 0.75,
+        clearcoatRoughness: 0.14,
+      })
+    );
+    pedestal.position.y = -0.025;
     scene.add(pedestal);
 
-    const ringGeo = new THREE.TorusGeometry(0.625, 0.005, 16, 80);
-    const ringMat = new THREE.MeshStandardMaterial({ color: 0x1a7f74, roughness: 0.25, metalness: 0.6 });
-    const ring = new THREE.Mesh(ringGeo, ringMat);
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(0.585, 0.0045, 16, 80),
+      new THREE.MeshStandardMaterial({ color: 0x1a7f74, roughness: 0.25, metalness: 0.55 })
+    );
     ring.rotation.x = Math.PI / 2;
     ring.position.y = 0.001;
     scene.add(ring);
@@ -367,7 +405,7 @@ export const Glb3DStageView: React.FC = () => {
     scene.add(modelRoot);
     modelRootRef.current = modelRoot;
 
-    dropletGeoRef.current = new THREE.SphereGeometry(0.015, 8, 8);
+    dropletGeoRef.current = new THREE.SphereGeometry(0.014, 8, 8);
     dropletMatRef.current = new THREE.MeshPhysicalMaterial({
       color: 0xd8f3ff,
       roughness: 0.05,
@@ -380,7 +418,6 @@ export const Glb3DStageView: React.FC = () => {
     // Load default built-in GLB character
     void loadGlbFromUrl(BUILTIN_GLB_MODELS[0].url, BUILTIN_GLB_MODELS[0].name);
 
-    // Raycaster for 3D pull & splash
     const raycaster = new THREE.Raycaster();
     const pointerNdc = new THREE.Vector2();
 
@@ -394,8 +431,7 @@ export const Glb3DStageView: React.FC = () => {
       if (ev.button !== 0 || toolRef.current === 'orbit') return;
       updateNdc(ev);
       raycaster.setFromCamera(pointerNdc, camera);
-      const meshes = deformRecordsRef.current.map((r) => r.mesh);
-      const hits = raycaster.intersectObjects(meshes, false);
+      const hits = raycaster.intersectObjects(meshesRef.current, false);
       if (hits.length === 0) return;
 
       const hit = hits[0];
@@ -410,100 +446,31 @@ export const Glb3DStageView: React.FC = () => {
       }
 
       if (toolRef.current === 'pull') {
-        const rec = deformRecordsRef.current.find((r) => r.mesh === hit.object);
-        if (!rec) return;
-        controls.enabled = false;
-
-        // Restore any previous displaced subset before starting a new pull
-        if (rec.activeIndices.length > 0) {
-          const posAttr = rec.mesh.geometry.attributes.position as THREE.BufferAttribute;
-          for (const vi of rec.activeIndices) {
-            const b = vi * 3;
-            posAttr.setXYZ(vi, rec.basePositions[b], rec.basePositions[b + 1], rec.basePositions[b + 2]);
-          }
-          posAttr.needsUpdate = true;
-        }
-
-        const hitLocal = rec.mesh.worldToLocal(hit.point.clone());
-        const worldScale = new THREE.Vector3();
-        rec.mesh.getWorldScale(worldScale);
-        const avgScale = Math.max(1e-4, (Math.abs(worldScale.x) + Math.abs(worldScale.y) + Math.abs(worldScale.z)) / 3);
-        const radius = 0.15 / avgScale;
-        const r2 = 2 * radius * radius;
-        const maxDist2 = radius * radius * 5.5;
-
-        // Precompute affected vertex subset ONCE on pointerdown
-        const indices: number[] = [];
-        const weights: number[] = [];
-        const base = rec.basePositions;
-        for (let i = 0; i < base.length; i += 3) {
-          const dx = base[i] - hitLocal.x;
-          const dy = base[i + 1] - hitLocal.y;
-          const dz = base[i + 2] - hitLocal.z;
-          const dist2 = dx * dx + dy * dy + dz * dz;
-          if (dist2 <= maxDist2) {
-            indices.push(i / 3);
-            weights.push(Math.exp(-dist2 / r2));
-          }
-        }
-        rec.activeIndices = indices;
-        rec.activeWeights = weights;
-        rec.pullOffset.set(0, 0, 0);
-        rec.pullVel.set(0, 0, 0);
-        rec.dirty = indices.length > 0;
-
         const camDir = new THREE.Vector3();
         camera.getWorldDirection(camDir);
-        const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(camDir.negate(), hit.point);
-        pullStateRef.current = {
-          active: true,
-          record: rec,
-          hitLocal,
-          dragPlane: plane,
-          startWorld: hit.point.clone(),
-        };
+        pullAnimRef.current.active = true;
+        pullAnimRef.current.startWorld.copy(hit.point);
+        pullAnimRef.current.dragPlane.setFromNormalAndCoplanarPoint(camDir.negate(), hit.point);
+        pullAnimRef.current.vel.set(0, 0, 0);
+        pullUniformsRef.current.uPullOrigin.value.copy(hit.point);
+        pullUniformsRef.current.uPullOffset.value.set(0, 0, 0);
       }
     };
 
     const onPointerMove = (ev: PointerEvent) => {
-      const ps = pullStateRef.current;
-      if (!ps.active || !ps.record) return;
+      if (!pullAnimRef.current.active) return;
       updateNdc(ev);
       raycaster.setFromCamera(pointerNdc, camera);
       const currentWorld = new THREE.Vector3();
-      if (!raycaster.ray.intersectPlane(ps.dragPlane, currentWorld)) return;
-
-      const deltaWorld = currentWorld.sub(ps.startWorld);
-      if (deltaWorld.length() > 0.18) deltaWorld.setLength(0.18);
-
-      const targetWorld = ps.startWorld.clone().add(deltaWorld);
-      const startLocal = ps.record.mesh.worldToLocal(ps.startWorld.clone());
-      const targetLocal = ps.record.mesh.worldToLocal(targetWorld);
-      const deltaLocal = targetLocal.sub(startLocal);
-
-      ps.record.pullOffset.copy(deltaLocal);
-      const { basePositions, activeIndices, activeWeights, mesh } = ps.record;
-      const posAttr = mesh.geometry.attributes.position as THREE.BufferAttribute;
-
-      for (let k = 0; k < activeIndices.length; k++) {
-        const vi = activeIndices[k];
-        const w = activeWeights[k];
-        const b = vi * 3;
-        posAttr.setXYZ(
-          vi,
-          basePositions[b] + deltaLocal.x * w,
-          basePositions[b + 1] + deltaLocal.y * w,
-          basePositions[b + 2] + deltaLocal.z * w
-        );
-      }
-      ps.record.dirty = true;
-      posAttr.needsUpdate = true;
+      if (!raycaster.ray.intersectPlane(pullAnimRef.current.dragPlane, currentWorld)) return;
+      const delta = currentWorld.sub(pullAnimRef.current.startWorld);
+      if (delta.length() > 0.2) delta.setLength(0.2);
+      pullUniformsRef.current.uPullOffset.value.copy(delta);
     };
 
     const onPointerUp = () => {
-      if (pullStateRef.current.active) {
-        pullStateRef.current.active = false;
-        controls.enabled = true;
+      if (pullAnimRef.current.active) {
+        pullAnimRef.current.active = false;
       }
     };
 
@@ -531,15 +498,13 @@ export const Glb3DStageView: React.FC = () => {
         modelRootRef.current.rotation.y += dt * 0.65;
       }
 
-      // Rain droplets
       if (rainRef.current && Math.random() < 0.35) {
         spawnSplashAt(
-          new THREE.Vector3((Math.random() - 0.5) * 0.6, 1.35 + Math.random() * 0.5, (Math.random() - 0.5) * 0.4),
+          new THREE.Vector3((Math.random() - 0.5) * 0.5, 1.35 + Math.random() * 0.45, (Math.random() - 0.5) * 0.35),
           2
         );
       }
 
-      // Step splash particles
       const alive: SplashParticle[] = [];
       for (const p of particlesRef.current) {
         p.life += dt;
@@ -549,54 +514,25 @@ export const Glb3DStageView: React.FC = () => {
         }
         p.vel.y -= 4.8 * dt;
         p.mesh.position.addScaledVector(p.vel, dt);
-        const s = Math.max(0.15, 1 - p.life / p.maxLife);
-        p.mesh.scale.setScalar(s);
+        p.mesh.scale.setScalar(Math.max(0.15, 1 - p.life / p.maxLife));
         alive.push(p);
       }
       particlesRef.current = alive;
 
-      // Step 3D spring rebound when not pulling (O(affectedSubset) - ultra fast)
-      if (!pullStateRef.current.active) {
-        const stiffness = 220;
-        const damping = 16;
-        for (const rec of deformRecordsRef.current) {
-          if (!rec.dirty || rec.activeIndices.length === 0) continue;
-          const off = rec.pullOffset;
-          const vel = rec.pullVel;
-          const ax = -stiffness * off.x - damping * vel.x;
-          const ay = -stiffness * off.y - damping * vel.y;
-          const az = -stiffness * off.z - damping * vel.z;
-          vel.x += ax * dt;
-          vel.y += ay * dt;
-          vel.z += az * dt;
-          off.x += vel.x * dt;
-          off.y += vel.y * dt;
-          off.z += vel.z * dt;
-
-          const settled = off.lengthSq() < 1e-7 && vel.lengthSq() < 1e-6;
-          if (settled) {
+      // GPU uniform spring rebound (zero CPU mesh iteration, constant O(1) cost!)
+      if (!pullAnimRef.current.active) {
+        const off = pullUniformsRef.current.uPullOffset.value;
+        const vel = pullAnimRef.current.vel;
+        if (off.lengthSq() > 1e-7 || vel.lengthSq() > 1e-6) {
+          const stiffness = 240;
+          const damping = 16;
+          vel.x += (-stiffness * off.x - damping * vel.x) * dt;
+          vel.y += (-stiffness * off.y - damping * vel.y) * dt;
+          vel.z += (-stiffness * off.z - damping * vel.z) * dt;
+          off.addScaledVector(vel, dt);
+          if (off.lengthSq() < 1e-7 && vel.lengthSq() < 1e-6) {
             off.set(0, 0, 0);
             vel.set(0, 0, 0);
-          }
-
-          const { basePositions, activeIndices, activeWeights, mesh } = rec;
-          const posAttr = mesh.geometry.attributes.position as THREE.BufferAttribute;
-          for (let k = 0; k < activeIndices.length; k++) {
-            const vi = activeIndices[k];
-            const w = activeWeights[k];
-            const b = vi * 3;
-            posAttr.setXYZ(
-              vi,
-              basePositions[b] + off.x * w,
-              basePositions[b + 1] + off.y * w,
-              basePositions[b + 2] + off.z * w
-            );
-          }
-          posAttr.needsUpdate = true;
-          if (settled) {
-            rec.activeIndices = [];
-            rec.activeWeights = [];
-            rec.dirty = false;
           }
         }
       }
@@ -613,6 +549,7 @@ export const Glb3DStageView: React.FC = () => {
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
       controls.dispose();
+      shadowTex.dispose();
       envTex.dispose();
       pmrem.dispose();
       renderer.dispose();
@@ -706,7 +643,10 @@ export const Glb3DStageView: React.FC = () => {
 
       {/* Center Three.js Viewport */}
       <main className="flex-1 min-w-0 min-h-0 relative flex flex-col bg-[radial-gradient(circle_at_50%_38%,#ffffff_0%,#f5f1ea_55%,#e8e1d5_100%)]">
-        <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
+        <div
+          ref={mountRef}
+          className={`w-full h-full ${tool === 'orbit' ? 'cursor-grab active:cursor-grabbing' : 'cursor-crosshair'}`}
+        />
 
         {/* Top Badge */}
         <div className="absolute top-3 left-3 z-10 px-3 py-1.5 rounded-xl bg-white/90 border border-[#DCD6C9] shadow-xs text-xs font-bold text-[#1E2B4F] flex items-center gap-2 pointer-events-none">
@@ -834,7 +774,7 @@ export const Glb3DStageView: React.FC = () => {
               }}
             />
             <p className="text-[10.5px] text-[#7A746C] leading-relaxed">
-              切换底部「3D 顶点拉扯」可直接拖拽模型表面并触发弹簧回弹；切换「泼水高光」点击表面可产生 3D 水花粒子与湿润反射。
+              切换底部「3D 顶点拉扯」可在 GPU 着色器中 60fps 实时拉扯模型并触发弹簧回弹；切换「泼水高光」点击表面可产生 3D 水花粒子与湿润反射。
             </p>
           </div>
 
@@ -875,7 +815,7 @@ export const Glb3DStageView: React.FC = () => {
                   setImg23dCfg(next);
                   saveImageTo3DConfig(next);
                 }}
-                placeholder={img23dCfg.provider === 'meshy' ? 'msy_...' : 'tsk_...'}
+                placeholder={img23dCfg.provider === 'meshy' ? 'msy_...' : 'sk-... / tsk_...'}
                 className="w-full h-8 px-2.5 rounded-lg border border-[#DCD6C9] bg-[#FAF8F4] text-xs text-[#1E2B4F] focus:border-[#1A7F74] focus:bg-white focus:outline-none"
               />
             </div>

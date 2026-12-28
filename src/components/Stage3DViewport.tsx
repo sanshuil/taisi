@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import {
   Camera,
-  Hand,
   Maximize2,
   Minimize2,
   Pause,
@@ -10,11 +9,6 @@ import {
   Square,
   Video,
 } from 'lucide-react';
-import {
-  createInitialPullState,
-  drawElasticDeformedImage,
-  stepElasticRebound,
-} from '../lib/canvasElasticPull';
 import type { CharacterAsset, StageSettings } from '../types/asset';
 import { cutoutCanvasFrameSafe } from '../lib/localMatting';
 import {
@@ -115,10 +109,6 @@ export const Stage3DViewport = React.forwardRef<Stage3DViewportHandle, Stage3DVi
     const [hasInteracted, setHasInteracted] = useState(false);
     const [activePreset, setActivePreset] = useState(0);
     const [isRecording, setIsRecording] = useState(false);
-    const [pullMode, setPullMode] = useState(false);
-    const pullModeRef = useRef(false);
-    pullModeRef.current = pullMode;
-    const pullRef = useRef(createInitialPullState());
     const [isNativeFullscreen, setIsNativeFullscreen] = useState(false);
     const [isFallbackFullscreen, setIsFallbackFullscreen] = useState(false);
     const isFullscreen = isNativeFullscreen || isFallbackFullscreen;
@@ -768,15 +758,7 @@ export const Stage3DViewport = React.forwardRef<Stage3DViewportHandle, Stage3DVi
             ctx.roundRect(-dw * 0.5, -dh, dw, dh, Math.max(14, dw * 0.04));
             ctx.clip();
           }
-          if (Math.hypot(pullRef.current.dx, pullRef.current.dy) >= 0.3) {
-            drawElasticDeformedImage(ctx, source, -dw * 0.5, -dh, dw, dh, {
-              ...pullRef.current,
-              originX: pullRef.current.originX - cx,
-              originY: pullRef.current.originY - footBaseY,
-            });
-          } else {
-            ctx.drawImage(source, -dw * 0.5, -dh, dw, dh);
-          }
+          ctx.drawImage(source, -dw * 0.5, -dh, dw, dh);
           ctx.restore();
         };
 
@@ -875,9 +857,6 @@ export const Stage3DViewport = React.forwardRef<Stage3DViewportHandle, Stage3DVi
 
         const recCanvas = recordCanvasRef.current;
         const sig = `${activeAssetIdRef.current}|${idxA}|${useInterp ? smoothFrac.toFixed(2) : '-'}|${clamped.zoom.toFixed(3)}|${clamped.panX.toFixed(4)}|${clamped.panY.toFixed(4)}|${s.theme}|${s.pedestalEnabled}|${cw}|${ch}|${invertSpinRef.current}`;
-        if (stepElasticRebound(pullRef.current, 0.016)) {
-          needsRenderRef.current = true;
-        }
         if (!dark && !recCanvas && !needsRenderRef.current && sig === lastRenderSigRef.current) {
           return;
         }
@@ -1269,22 +1248,6 @@ export const Stage3DViewport = React.forwardRef<Stage3DViewportHandle, Stage3DVi
         return;
       }
 
-      if (pullModeRef.current && e.button === 0 && !e.shiftKey) {
-        const rect = e.currentTarget.getBoundingClientRect();
-        pullRef.current = {
-          active: true,
-          originX: e.clientX - rect.left,
-          originY: e.clientY - rect.top,
-          dx: 0,
-          dy: 0,
-          vx: 0,
-          vy: 0,
-          radius: Math.max(85, Math.min(rect.width, rect.height) * 0.22),
-        };
-        needsRenderRef.current = true;
-        return;
-      }
-
       const isForcedPan = e.button === 1 || e.button === 2 || e.shiftKey;
       dragRef.current = {
         active: true,
@@ -1303,19 +1266,6 @@ export const Stage3DViewport = React.forwardRef<Stage3DViewportHandle, Stage3DVi
     const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
       if (activePointersRef.current.has(e.pointerId)) {
         activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      }
-
-      if (pullRef.current.active && activePointersRef.current.size === 1) {
-        const rect = e.currentTarget.getBoundingClientRect();
-        const maxStretch = 110;
-        const rawDx = e.clientX - rect.left - pullRef.current.originX;
-        const rawDy = e.clientY - rect.top - pullRef.current.originY;
-        const dist = Math.hypot(rawDx, rawDy);
-        const scale = dist > maxStretch ? maxStretch / dist : 1;
-        pullRef.current.dx = rawDx * scale;
-        pullRef.current.dy = rawDy * scale;
-        needsRenderRef.current = true;
-        return;
       }
 
       // Live two-finger pinch zoom & pan
@@ -1352,11 +1302,6 @@ export const Stage3DViewport = React.forwardRef<Stage3DViewportHandle, Stage3DVi
         return;
       }
 
-      if (pullRef.current.active) {
-        pullRef.current.active = false;
-        needsRenderRef.current = true;
-        return;
-      }
       const d = dragRef.current;
       if (!d.active || d.pointerId !== e.pointerId) return;
       const now = performance.now();
@@ -1422,11 +1367,6 @@ export const Stage3DViewport = React.forwardRef<Stage3DViewportHandle, Stage3DVi
           );
           onSettingsChange(clamped);
         }
-        return;
-      }
-      if (pullRef.current.active) {
-        pullRef.current.active = false;
-        needsRenderRef.current = true;
         return;
       }
       const d = dragRef.current;
@@ -1716,23 +1656,6 @@ export const Stage3DViewport = React.forwardRef<Stage3DViewportHandle, Stage3DVi
                 }`}
               >
                 {t('stage.interp')}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setPullMode((v) => !v)}
-                title={t('stage.pullTitle')}
-                aria-pressed={pullMode}
-                className={`h-7 px-2 rounded-lg text-[10.5px] font-bold border transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1 ${
-                  pullMode
-                    ? 'bg-[#E5F4F1] border-[#1A7F74]/40 text-[#1A7F74]'
-                    : isDarkTheme
-                    ? 'border-white/15 text-slate-300'
-                    : 'border-[#DCD6C9] text-[#7A746C]'
-                }`}
-              >
-                <Hand className="w-3 h-3" />
-                {t('stage.pull')}
               </button>
 
               <button

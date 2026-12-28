@@ -31,8 +31,8 @@ export const STAGE_THEME_SWATCHES: Array<{
 ];
 
 interface TopNavProps {
-  mode: 'stage' | 'vault';
-  onModeChange: (mode: 'stage' | 'vault') => void;
+  mode: 'stage' | 'vault' | 'lab';
+  onModeChange: (mode: 'stage' | 'vault' | 'lab') => void;
   vaultCount: number;
   stageTheme: StageThemeId;
   onThemeChange: (theme: StageThemeId) => void;
@@ -146,6 +146,18 @@ export const TopNav: React.FC<TopNavProps> = ({
             <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-[#E5F4F1] text-[#1A7F74] text-[10px] font-mono-num">
               {vaultCount}
             </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onModeChange('lab')}
+            className={`inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition cursor-pointer whitespace-nowrap ${
+              mode === 'lab'
+                ? 'bg-white text-[#1E2B4F] shadow-xs'
+                : 'text-[#6D675F] hover:text-[#1E2B4F]'
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[#E85D2A]" />
+            <span>{t('nav.lab')}</span>
           </button>
         </div>
       </div>

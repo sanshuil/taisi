@@ -35,6 +35,7 @@ export const zh = {
   // TopNav
   'nav.stage': '3D 展台',
   'nav.vault': '角色藏馆',
+  'nav.lab': '3D 实验室',
   'nav.stageTheme': '展台',
   'nav.relay': '中转站',
   'nav.relayTitle': '配置中转站（BYOK）',
@@ -79,8 +80,6 @@ export const zh = {
   'stage.pause': '暂停',
   'stage.interp': '补间',
   'stage.interpTitle': '切换相邻帧交叉淡化补间',
-  'stage.pull': '拉扯',
-  'stage.pullTitle': '开启后可在人物上按住拖动进行弹性拉扯',
   'stage.snapshotTitle': '保存当前视角高清截图 PNG',
   'stage.snapshotSaved': '已保存当前视角高清截图 PNG',
   'stage.recordStartTitle': '录制 360° 展示视频',

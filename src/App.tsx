@@ -64,7 +64,7 @@ const DEFAULT_STAGE_SETTINGS: StageSettings = {
 
 export default function App() {
   const { t } = useI18n();
-  const [mode, setMode] = useState<'stage' | 'vault'>('stage');
+  const [mode, setMode] = useState<'stage' | 'vault' | 'lab'>('stage');
   const [relayConfig, setRelayConfig] = useState<RelayConfig>(() => loadRelayConfig());
   const [settings, setSettings] = useState<StageSettings>(DEFAULT_STAGE_SETTINGS);
 
@@ -502,7 +502,15 @@ export default function App() {
       />
 
       {/* Main Content */}
-      {mode === 'vault' ? (
+      {mode === 'lab' ? (
+        <div className="flex-1 min-h-0 relative bg-[#efe9f1]">
+          <iframe
+            src="./lab/index.html"
+            title="泰丝 Three.js 3D 丝袜实验室"
+            className="w-full h-full border-0 block"
+          />
+        </div>
+      ) : mode === 'vault' ? (
         <VaultGalleryView
           builtins={BUILTIN_ASSET_METAS}
           vaultItems={vaultMetas}

@@ -81,6 +81,8 @@ export const en: Messages = {
   'stage.pause': 'Pause',
   'stage.interp': 'Blend',
   'stage.interpTitle': 'Toggle adjacent frame cross-fade interpolation',
+  'stage.pull': 'Pull',
+  'stage.pullTitle': 'Drag on the character to stretch elastically',
   'stage.snapshotTitle': 'Save current view snapshot PNG',
   'stage.snapshotSaved': 'Saved PNG snapshot of current view',
   'stage.recordStartTitle': 'Record 360° turntable clip',

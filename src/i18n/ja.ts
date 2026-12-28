@@ -81,6 +81,8 @@ export const ja: Messages = {
   'stage.pause': '停止',
   'stage.interp': '補間',
   'stage.interpTitle': '隣接フレームのクロスフェード補間を切替',
+  'stage.pull': '引っ張る',
+  'stage.pullTitle': 'オンにするとキャラ上をドラッグして弾性ストレッチできます',
   'stage.snapshotTitle': '現在の視点を PNG で保存',
   'stage.snapshotSaved': '現在の視点を PNG で保存しました',
   'stage.recordStartTitle': '360° 回転動画を録画',

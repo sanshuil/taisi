@@ -37,7 +37,7 @@ export const en: Messages = {
   // TopNav
   'nav.stage': '3D Stage',
   'nav.vault': 'Vault',
-  'nav.lab': '3D Lab',
+  'nav.lab': 'GLB 3D',
   'nav.stageTheme': 'Stage',
   'nav.relay': 'API Relay',
   'nav.relayTitle': 'Configure API Relay (BYOK)',

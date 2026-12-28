@@ -37,7 +37,7 @@ export const ja: Messages = {
   // TopNav
   'nav.stage': '3D ステージ',
   'nav.vault': 'コレクション',
-  'nav.lab': '3D ラボ',
+  'nav.lab': 'GLB 3D',
   'nav.stageTheme': '背景',
   'nav.relay': 'API 設定',
   'nav.relayTitle': 'API リレー設定（BYOK）',

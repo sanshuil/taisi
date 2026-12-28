@@ -35,7 +35,7 @@ export const zh = {
   // TopNav
   'nav.stage': '3D 展台',
   'nav.vault': '角色藏馆',
-  'nav.lab': '3D 实验室',
+  'nav.lab': 'GLB 真3D',
   'nav.stageTheme': '展台',
   'nav.relay': '中转站',
   'nav.relayTitle': '配置中转站（BYOK）',

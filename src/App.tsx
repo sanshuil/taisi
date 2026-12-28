@@ -38,7 +38,7 @@ import {
   type Stage3DViewportHandle,
 } from './components/Stage3DViewport';
 import { StageInspectorRail } from './components/StageInspectorRail';
-import { Taisi3DLabView } from './components/Taisi3DLabView';
+import { Glb3DStageView } from './components/Glb3DStageView';
 import { VaultGalleryView } from './components/VaultGalleryView';
 import { RelaySettingsModal } from './components/RelaySettingsModal';
 import {
@@ -504,7 +504,7 @@ export default function App() {
 
       {/* Main Content */}
       {mode === 'lab' ? (
-        <Taisi3DLabView />
+        <Glb3DStageView />
       ) : mode === 'vault' ? (
         <VaultGalleryView
           builtins={BUILTIN_ASSET_METAS}
